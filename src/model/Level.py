@@ -76,3 +76,7 @@ class Level:
     @walls_count.setter
     def walls_count(self, value : int) -> None:
         self.__walls_count = value
+    
+    def __repr__(self) -> str:
+        return "\nstate of object Level\n"+f"\n title : {self.__title}"+f"\ngrid : {self.__grid}"+f"\nstart_position : {self.__start_position}"+f"\narrival_position : {self.__arrival_position}"+f"\nallowed_instructions : {self.__allowed_instructions}"+f"\nmax_instructions : {self.__max_instructions}"+f"\nreference_solution_instructions_count: {self.__reference_solution_instructions_count}"+f"\ngems_count : {self.__gems_count}"+f"\nwalls_count : {self.__walls_count}"
+        
