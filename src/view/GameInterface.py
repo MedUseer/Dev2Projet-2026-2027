@@ -61,15 +61,15 @@ class GameInterface:
         else:
             self.create_instruction_simple(zone_program, selection, text)
 
-    def get_drop_zone(self, x : int, y : int) -> None:
-        try:
-            widget = self.window.winfo_containing(x, y)
-        except KeyError:
-            return None
-        while widget is not None:
-            if getattr(widget, "is_zone", False):  
+    def get_drop_zone(self, x, y):
+        widget = self.window.winfo_containing(x, y)
+
+        while widget:
+            if getattr(widget, "is_zone", False):
                 return widget
-            widget = widget.master  
+
+            widget = widget.master
+
         return None
 
 
