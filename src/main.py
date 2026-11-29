@@ -1,6 +1,6 @@
 import threading as th
 import model.Level as m
-import controller.level_controller as c
+import presenter.level_presenter as p
 import view.GameInterface as v
 
 
@@ -12,9 +12,9 @@ def create_thread(reference_function,param1,param2) -> None:
 
 print("Bienvenu sur la création d'un niveau :) \n")
 interface = v.GameInterface() # create a object view
-interface.window.geometry("600x800")# define the window size
+interface.window.geometry("1000x900")# define the window size
 level = m.Level() # create a level object
 
-create_thread(c.create_level,interface,level)
+create_thread(p.create_level,interface,level)
 
 interface.window.mainloop() # start the window
