@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import font as tf
-from model.Grid import Grid #import the model
+from tkinter import ttk  
+from model.Grid import Grid 
 
 class GameInterface:
     """Represent a GUI interface"""
@@ -8,7 +9,7 @@ class GameInterface:
     def __init__(self) -> None:
 
         self.window = tk.Tk()
-        self.font_text = tf.Font(family="Poppins",size=15)
+        self.font_text = tf.Font(family="Poppins",size=20)
         self.type_cells = {
             "" : "",
             "robot":'🤖',
@@ -21,64 +22,162 @@ class GameInterface:
             'a':'⬆️',
             'd':'➡️',
             'g':'⬅️',
-            'r':'🔄'
+            'r':'🔄',
+            's':'❓'
         }
         self.buttons_icons = {
             "complete": '▶️',
             "step": '⚙️'
         }
-        self.frame_header = tk.Frame(self.window,relief="ridge",borderwidth=5,width=600,height=200)
-        self.frame_main = tk.Frame(self.window,relief="ridge",borderwidth=5,width=600,height=400)
-        self.frame_footer = tk.Frame(self.window,relief="ridge",borderwidth=5,width=600,height=200)
+        self.frame_header = tk.Frame(self.window,relief="ridge",borderwidth=5,width=1000,height=200)
+        self.frame_main = tk.Frame(self.window,relief="ridge",borderwidth=5,width=1000,height=400)
+        self.frame_footer = tk.Frame(self.window,relief="ridge",borderwidth=5,width=1000,height=200)
+        self.frame_instructions_allowed = tk.Frame(self.window,relief='ridge',borderwidth=6,width=300,height=350)
+        self.frame_instructions = tk.Frame(self.window,relief='ridge',borderwidth=6,width=200,height=350)
+        self.frame_instructions.is_zone = True  
+        self.label_follow_mouse = None  # the label follow mouse
+
+
+    def drag_start(self, event):
+        self.label_follow_mouse = tk.Label(self.window, text=event.widget["text"], bg="green", pady=10) # copy label
+        self.drag_motion(event) # place down mouse
+
+    def drag_motion(self, event):
+        self.label_follow_mouse.place(x=event.x_root - self.window.winfo_rootx(),
+                         y=event.y_root - self.window.winfo_rooty())
+
+    def drag_and_drop(self, event):
+        self.label_follow_mouse.destroy() # delete the copy label
+        zone_program = self.get_drop_zone(event.x_root, event.y_root) # what is the zone here?
+        if zone_program is None:
+            return  # make nothing quit the method
+
+        selection = event.widget.selection  # 'a', 'd', 'g', 'r' ou 's'
+        text = event.widget["text"]
+        if selection == 'r':
+            self.create_repeat(zone_program, text)
+        elif selection == 's':
+            self.create_if(zone_program)
+        else:
+            self.create_instruction_simple(zone_program, selection, text)
+
+    def get_drop_zone(self, x : int, y : int):
+        """Renvoie la zone sous la souris (ou None)."""
+        try:
+            widget = self.window.winfo_containing(x, y)  
+        except KeyError:  
+            return None
+        while widget is not None:
+            if getattr(widget, "is_zone", False):  
+                return widget
+            widget = widget.master  
+        return None
+
+
+    def create_instruction_simple(self, zone, selection : str, text : str) -> None:
+        bloc = tk.Label(zone, text=text, bg="green", pady=10)
+        bloc.selection = selection
+        bloc.pack(fill="x", pady=10)
+        bloc.bind("<Button-3>", lambda event: bloc.destroy())  # click right -> delete
+
+    def create_repeat(self, zone, text : str) -> None:
+        bloc = tk.Frame(zone, bg="gold")
+        header = tk.Frame(bloc, bg="gold")
+        header.pack(fill="x")
+        title = tk.Label(header, text=text, bg="gold")
+        title.pack(side="left")
+        bloc.cpt = tk.Spinbox(header, from_=1, to=99, width=3)
+        bloc.cpt.pack(side="right")
+        bloc.corps = tk.Frame(bloc, bg="lightyellow", height=30)
+        bloc.corps.pack(fill="x", padx=(25, 0))    # 25 px left and 0 px right
+        bloc.corps.is_zone = True                 
+        bloc.pack(fill="x", pady=10)
+        for w in (header, title): # link delete for header and title no children instruction
+            w.bind("<Button-3>", lambda event: bloc.destroy())
+
+    def create_if(self, zone) -> None:
+        bloc = tk.Frame(zone, bg="orange")
+
+        header = tk.Frame(bloc, bg="orange")
+        header.pack(fill="x")
+        title = tk.Label(header, text="Si", bg="orange")
+        title.pack(side="left")
+        bloc.condition = ttk.Combobox(header, values=["gemme", "mur"], state="readonly", width=8)
+        bloc.condition.current(0)
+        bloc.condition.pack(side="left", padx=5)
+        front_of = tk.Label(header, text="devant", bg="orange")
+        front_of.pack(side="left")
+
+        bloc.corps_instructions = tk.Frame(bloc, bg="lightyellow", height=30)
+        bloc.corps_instructions.pack(fill="x", padx=(25, 0))
+        bloc.corps_instructions.is_zone = True     
+
+        else_bloc = tk.Label(bloc, text="SINON", bg="orange", anchor="w")
+        else_bloc.pack(fill="x")
+
+        bloc.corps_else = tk.Frame(bloc, bg="mistyrose", height=30)
+        bloc.corps_else.pack(fill="x", padx=(25, 0))
+        bloc.corps_else.is_zone = True            
+
+        bloc.pack(fill="x", pady=10)
+
+        for w in (header, title, front_of, else_bloc):
+            w.bind("<Button-3>", lambda event: bloc.destroy())
+
 
     def create_header(self,title : str, get_state_level : str) -> None:
         self.frame_header.pack_propagate(False)
-        self.frame_header.config(bg="blue")
-        
-        btn_state_level = tk.Button(self.frame_header,text="status du niveau",command=get_state_level)#button for show the stateful of current level
+        self.frame_header.config(bg="powderblue")
+
+        btn_state_level = tk.Button(self.frame_header,text="enregistrer le niveau",command=get_state_level)#button for show the stateful of current level
         title = tk.Label(self.frame_header,text=title,font=self.font_text,bg="blue") # title
         instructions_count = tk.Label(self.frame_header,text="instructions en cours 0/10",font=self.font_text,bg="blue") #instructions ...
 
         #positionning
         self.frame_header.pack()#relx=0.5,rely=0,anchor="n",width=600,height=200
         btn_state_level.pack(pady=15,side="left")
-        title.pack(pady=20)
+        title.pack(pady=40)
         instructions_count.pack(padx=10,side="right")
 
     def create_grid_main(self,grid : Grid) -> None:
 
         self.frame_main.pack_propagate(False)
-        self.frame_main.config(bg="red")
+        self.frame_main.config(bg="blue")
         frame_grid = tk.Frame(self.frame_main,relief="ridge",borderwidth=6) # create frame for the grid
 
         #positionning
         frame_grid.config(bg="green")
         self.frame_main.pack()#relx=0,rely=0.5,anchor="center",width=600,height=300
-        frame_grid.place(relx=0,rely=0.5,anchor="w",x=10)        
+        frame_grid.place(relx=0,rely=0.5,anchor="w",x=10)
 
         for row in range(len(grid)):
             for col in range(len(grid[row])):
 
-                cell = tk.Label(frame_grid,text=self.type_cells[grid[row][col].type_cell],width=6,height=3,relief="ridge") # create a cell            
+                cell = tk.Label(frame_grid,text=self.type_cells[grid[row][col].type_cell],width=6,height=3,relief="ridge") # create a cell
                 cell.config(bg="white")
                 cell.grid(row=row,column=col)
-    
-    def create_instructions_allowed_main(self,instructions_allowed : list[str]) -> None:
 
-        frame_instructions_allowed = tk.Frame(self.frame_main,relief='ridge',borderwidth=6)
-        frame_instructions_allowed.config(bg="skyblue")
-        frame_instructions_allowed.place(relx=0.5,rely=0.5,anchor='w',x=90)
-        
-        for instruction in instructions_allowed:
-            instruction = tk.Button(frame_instructions_allowed,text=self.instructions_match[instruction],font=self.font_text)
-            instruction.config(bg='green')
-            instruction.pack(padx=5,pady=5)
+
+    def create_instructions_allowed_main(self,instructions_allowed : list[str]) -> None:
+        self.frame_instructions.pack_propagate(False)
+        self.frame_instructions.config(bg="yellow")
+        self.frame_instructions.pack()
+        self.frame_instructions_allowed.config(bg="skyblue")
+        self.frame_instructions_allowed.place(relx=0.5,rely=0.5,anchor='w',x=90)
+
+        for i in range(len(instructions_allowed)):
+            label = tk.Label(self.frame_instructions_allowed, text=self.instructions_match[instructions_allowed[i]], bg="green",pady=10)
+            label.selection = instructions_allowed[i]
+            label.place(x=20, y=20 + i * 50)
+
+            label.bind("<Button-1>", self.drag_start)
+            label.bind("<B1-Motion>", self.drag_motion)
+            label.bind("<ButtonRelease-1>",self.drag_and_drop)
 
     def create_start_program_footer(self) -> None:
 
         self.frame_footer.pack_propagate(False)
         self.frame_footer.config(bg="green")
-
 
         button_run_complete = tk.Button(self.frame_footer,text=self.buttons_icons['complete'])
         button_step_by_step = tk.Button(self.frame_footer,text=self.buttons_icons['step'])
