@@ -20,7 +20,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
     
     global current_level
     current_level = level
-
+    
     #create the title 
     title = str(input("Titre du niveau : "))
     
@@ -28,7 +28,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     current_level.title = title # update the model
     interface.window.after(0,interface.create_header,title,get_state_level) # update view
-
+    
     #create of grid
 
     dimension = input("Dimensions pour la grille (ex. 5x5) : ").lower()
@@ -40,7 +40,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
     current_level.grid = grid.grid
 
     interface.window.after(0,interface.create_grid_main,grid.grid)
-
+    
     # set start_position and arrival_position in grid
 
     start_position = input("Position de départ du robot (ex. 2,2) : ")
@@ -68,6 +68,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
     
     #current_level.allowed_instructions = allowed_instructions
     interface.window.after(0,interface.create_instructions_allowed_main,allowed_instructions)
+    
     
 
     # choose number of gems
