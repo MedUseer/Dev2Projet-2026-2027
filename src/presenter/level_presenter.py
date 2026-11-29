@@ -2,62 +2,104 @@ from model.Level import Level
 from model.Grid import Grid
 from view.GameInterface import GameInterface
 
-def parsing(element : str,spliter : str) -> tuple:
-    elements : list = []
+def parsing(element : str, spliter : str) -> tuple:
     
+    elements : list = []
     for el in element.split(spliter):
         elements.append(int(el))
 
     return elements[0],elements[1]
 
+def get_state_level() -> None:
+    print("enregistrement en cours ...")
+    print(current_level.__repr__)
 
 def create_level(interface : GameInterface,level : Level) -> None:
 
-    """
-    """
+    """ """
+    
+    global current_level
+    current_level = level
 
+    #create the title 
     title = str(input("Titre du niveau : "))
     
     #error manage missed
 
-    level.title = title # update the model
-    interface.window.after(0,interface.create_header,title) # update view
+    current_level.title = title # update the model
+    interface.window.after(0,interface.create_header,title,get_state_level) # update view
+
+    #create of grid
 
     dimension = input("Dimensions pour la grille (ex. 5x5) : ").lower()
     #error manage missed
     width,height = parsing(dimension,"x")
 
-    grid = Grid(width,height)
+    grid = Grid(width,height) # update the model
     grid.init_grid()
+    current_level.grid = grid.grid
 
-    interface.window.after(0,interface.create_grid,grid.grid)
+    interface.window.after(0,interface.create_grid_main,grid.grid)
+
+    # set start_position and arrival_position in grid
 
     start_position = input("Position de départ du robot (ex. 2,2) : ")
+    current_level.start_position = start_position # update the model
     #error manage missed
     row_robot,col_robot = parsing(start_position,",")
-    grid.grid[row_robot][col_robot].type_cell = "robot"
-    interface.window.after(0,interface.create_grid,grid.grid)
+
+    grid.grid[row_robot][col_robot].type_cell = "robot" #update the model -> Grid class
+    interface.window.after(0,interface.create_grid_main,grid.grid)
+    current_level.grid=grid.grid
+
 
     arrival_position = input("Position d'arriver du robot (ex. 0,0) : ")
+    current_level.arrival_position = arrival_position # update the model
     #error manage missed
     row_robot_arrival,col_robot_arrival = parsing(arrival_position,",")
-    grid.grid[row_robot_arrival][col_robot_arrival].type_cell = "arrival"
-    interface.window.after(0,interface.create_grid,grid.grid)
 
+    grid.grid[row_robot_arrival][col_robot_arrival].type_cell = "arrival"
+    current_level.grid = grid.grid
+    interface.window.after(0,interface.create_grid_main,grid.grid)
+    
+    # choose allowed_instructions 
+    allowed_instructions = input("Instructions autorisée (a : avancer(tout droit), d : tourner à droite, g : tourner à gauche, r : répéter, s : condition) ex.(adgr -> tous; ad -> avancer et tourner à droite) : ")
+    allowed_instructions = ",".join(allowed_instructions).split(',')
+    
+    #current_level.allowed_instructions = allowed_instructions
+    interface.window.after(0,interface.create_instructions_allowed_main,allowed_instructions)
+    
+
+    # choose number of gems
     gems_count = int(input("Nombres de gemmes à placer (ex. 3) : "))
+    current_level.gems_count = gems_count # update the model
     #error manage missed
     for g in range(1,gems_count+1):
         position_gem = input(f"Position pour la gemme n°{g} (ex.1,2) : ")
         row_gem,col_gem = parsing(position_gem,',')
         #error manage missed
         grid.grid[row_gem][col_gem].type_cell = "gem"
-        interface.window.after(0,interface.create_grid,grid.grid)
-
-    walls_count = int(input("Nombres de murs à place (ex.2) : "))
+        current_level.grid = grid.grid
+        interface.window.after(0,interface.create_grid_main,grid.grid)
+    # choose number of walls
+    walls_count = int(input("Nombres de murs à place (ex. 2,3) : "))
+    current_level.walls_count = walls_count # update the model
     #error manage missed
     for w in range(1,walls_count+1):
         position_wall = input(f"Position pour la gemme n°{w} (ex.1,2) : ")
         row_wall,col_wall = parsing(position_wall,',')
         #error manage missed
         grid.grid[row_wall][col_wall].type_cell = "wall"
-        interface.window.after(0,interface.create_grid,grid.grid)
+        current_level.grid = grid.grid
+        interface.window.after(0,interface.create_grid_main,grid.grid)
+
+    current_level.grid = grid.grid # update the model
+
+    print("Test du niveau")
+    
+    # code test level 
+    # ....... 
+
+    # create the footer with 2 buttons -> 'complete' and 'step_by_step'
+    interface.window.after(5,interface.create_start_program_footer)
+    
