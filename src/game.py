@@ -20,7 +20,7 @@ dico_type_cells = {
         "wall" : emoji.emojize(":rock:"),
         "robot" : emoji.emojize(":robot:"),
         "arrival":emoji.emojize(":round_pushpin:"),
-        "empty":"_"
+        "":"_"
 } 
 
 # temp MVP classes for testing
@@ -28,7 +28,7 @@ class Cell:
     """
     Temporary class Cell, used only for local testing of F-03; replace when merging the code
     """    
-    def __init__(self, type_cell : str = "empty") -> None:
+    def __init__(self, type_cell : str = "") -> None:
         self.__type_cell = type_cell
 
     #properties
@@ -65,7 +65,7 @@ class Grid:
             self.grid.append([])
             for col in range(self.__width):
                 cell = Cell()  
-                cell.type_cell = "empty" 
+                cell.type_cell = "" 
                 self.grid[row].append(cell)
 
 class Level:
@@ -415,8 +415,8 @@ if __name__ == "__main__" :
     
     got_gem = robot.collect_gems(cell_type)
     if got_gem:
-        # Simulates Program.run_step_by_step(), turn "gem" to "empty" after collect
-        level.grid[row][col].type_cell = "empty" 
+        # Simulates Program.run_step_by_step(), turn "gem" to "" after collect
+        level.grid[row][col].type_cell = "" 
     print("got gem?:", got_gem, "| gems collected:", robot.collected_gems)
 
 
@@ -433,7 +433,7 @@ if __name__ == "__main__" :
     
     
     print("\n=== 4. gem status and reset ===")
-    print("is collected gem still in grid? :", grid.grid[3][0].type_cell)   # type of (3, 0) -> empty
+    print("is collected gem still in grid? :", grid.grid[3][0].type_cell)   # type of (3, 0) -> ""
     
     # Simulate re-loading an initial level
     new_grid = Grid(5, 5)
