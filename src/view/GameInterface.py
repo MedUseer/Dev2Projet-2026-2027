@@ -2,38 +2,38 @@ import tkinter as tk
 from tkinter import font as tf
 from tkinter import ttk  
 from model.Grid import Grid 
-
+import emoji
 class GameInterface:
     """Represent a GUI interface"""
 
     def __init__(self) -> None:
 
         self.window = tk.Tk()
-        self.font_text = tf.Font(family="Poppins",size=20)
         self.type_cells = {
-            "" : "",
-            "robot":'🤖',
-            "arrival" : 'ARRIVER',
-            'gem' : '🟢',
-            'wall' : '🧱'
+            "": "",
+            "robot": emoji.emojize(":robot:", language="alias"),
+            "arrival": emoji.emojize(":checkered_flag:", language="alias"),
+            "gem": emoji.emojize(":green_square:", language="alias"),
+            "wall": emoji.emojize(":bricks:", language="alias")
         }
 
         self.instructions_match = {
-            'a':'⬆️',
-            'd':'➡️',
-            'g':'⬅️',
-            'r':'🔄',
-            's':'❓'
+            "a": emoji.emojize(":arrow_up:", language="alias"),
+            "d": emoji.emojize(":arrow_right:", language="alias"),
+            "g": emoji.emojize(":arrow_left:", language="alias"),
+            "r": emoji.emojize(":repeat:", language="alias"),
+            "s": "?"
         }
+
         self.buttons_icons = {
-            "complete": '▶️',
-            "step": '⚙️'
+            "complete": emoji.emojize(":arrow_forward:", language="alias"),
+            "step": emoji.emojize(":gear:", language="alias")
         }
         self.frame_header = tk.Frame(self.window,relief="ridge",borderwidth=5,width=1000,height=200)
-        self.frame_main = tk.Frame(self.window,relief="ridge",borderwidth=5,width=1000,height=400)
+        self.frame_main = tk.Frame(self.window,relief="ridge",borderwidth=5,width=1000,height=600)
         self.frame_footer = tk.Frame(self.window,relief="ridge",borderwidth=5,width=1000,height=200)
-        self.frame_instructions_allowed = tk.Frame(self.window,relief='ridge',borderwidth=6,width=300,height=350)
-        self.frame_instructions = tk.Frame(self.window,relief='ridge',borderwidth=6,width=200,height=350)
+        self.frame_instructions_allowed = tk.Frame(self.window,relief='ridge',borderwidth=6,width=300,height=400)
+        self.frame_instructions = tk.Frame(self.window,relief='ridge',borderwidth=6,width=200,height=600)
         self.frame_instructions.is_zone = True  
         self.label_follow_mouse = None  # the label follow mouse
 
@@ -61,11 +61,10 @@ class GameInterface:
         else:
             self.create_instruction_simple(zone_program, selection, text)
 
-    def get_drop_zone(self, x : int, y : int):
-        """Renvoie la zone sous la souris (ou None)."""
+    def get_drop_zone(self, x : int, y : int) -> None:
         try:
-            widget = self.window.winfo_containing(x, y)  
-        except KeyError:  
+            widget = self.window.winfo_containing(x, y)
+        except KeyError:
             return None
         while widget is not None:
             if getattr(widget, "is_zone", False):  
@@ -112,7 +111,7 @@ class GameInterface:
         bloc.corps_instructions.pack(fill="x", padx=(25, 0))
         bloc.corps_instructions.is_zone = True     
 
-        else_bloc = tk.Label(bloc, text="SINON", bg="orange", anchor="w")
+        else_bloc = tk.Label(bloc, text="Sinon", bg="red", anchor="w")
         else_bloc.pack(fill="x")
 
         bloc.corps_else = tk.Frame(bloc, bg="mistyrose", height=30)
@@ -126,27 +125,29 @@ class GameInterface:
 
 
     def create_header(self,title : str, get_state_level : str) -> None:
+        title_font = tf.Font(family="TimesNewRoman",size=20)
+        text_font = tf.Font(family="TimesNewRoman",size=12)
         self.frame_header.pack_propagate(False)
-        self.frame_header.config(bg="powderblue")
+        self.frame_header.config(bg="PaleGreen2")
 
         btn_state_level = tk.Button(self.frame_header,text="enregistrer le niveau",command=get_state_level)#button for show the stateful of current level
-        title = tk.Label(self.frame_header,text=title,font=self.font_text,bg="blue") # title
-        instructions_count = tk.Label(self.frame_header,text="instructions en cours 0/10",font=self.font_text,bg="blue") #instructions ...
+        title = tk.Label(self.frame_header,text=title,font=title_font,bg="PaleGreen2",fg="white") # title
+        instructions_count = tk.Label(self.frame_header,text="instructions en cours 0/10",font=text_font,bg="PaleGreen2",fg="white") #instructions ...
 
         #positionning
         self.frame_header.pack()#relx=0.5,rely=0,anchor="n",width=600,height=200
         btn_state_level.pack(pady=15,side="left")
-        title.pack(pady=40)
-        instructions_count.pack(padx=10,side="right")
+        title.place(relx=0.5,rely=0.5,anchor="center")
+        instructions_count.place(relx=1,rely=1,anchor="se")
 
     def create_grid_main(self,grid : Grid) -> None:
 
         self.frame_main.pack_propagate(False)
-        self.frame_main.config(bg="blue")
+        self.frame_main.config(bg="MediumAquaMarine")
         frame_grid = tk.Frame(self.frame_main,relief="ridge",borderwidth=6) # create frame for the grid
 
         #positionning
-        frame_grid.config(bg="green")
+        frame_grid.config(bg="MediumSeaGreen")
         self.frame_main.pack()#relx=0,rely=0.5,anchor="center",width=600,height=300
         frame_grid.place(relx=0,rely=0.5,anchor="w",x=10)
 
@@ -160,13 +161,13 @@ class GameInterface:
 
     def create_instructions_allowed_main(self,instructions_allowed : list[str]) -> None:
         self.frame_instructions.pack_propagate(False)
-        self.frame_instructions.config(bg="yellow")
-        self.frame_instructions.pack()
-        self.frame_instructions_allowed.config(bg="skyblue")
-        self.frame_instructions_allowed.place(relx=0.5,rely=0.5,anchor='w',x=90)
+        self.frame_instructions.config(bg="MediumSeaGreen")
+        self.frame_instructions.place(relx=0.5,rely=0.5,anchor="center",y=50)
+        self.frame_instructions_allowed.config(bg="MediumSeaGreen")
+        self.frame_instructions_allowed.place(relx=0.5,rely=0.5,anchor='center',x=315)
 
         for i in range(len(instructions_allowed)):
-            label = tk.Label(self.frame_instructions_allowed, text=self.instructions_match[instructions_allowed[i]], bg="green",pady=10)
+            label = tk.Label(self.frame_instructions_allowed, text=self.instructions_match[instructions_allowed[i]], bg="DarkOliveGreen",pady=10)
             label.selection = instructions_allowed[i]
             label.place(x=20, y=20 + i * 50)
 
@@ -177,7 +178,7 @@ class GameInterface:
     def create_start_program_footer(self) -> None:
 
         self.frame_footer.pack_propagate(False)
-        self.frame_footer.config(bg="green")
+        self.frame_footer.config(bg="PaleGreen")
 
         button_run_complete = tk.Button(self.frame_footer,text=self.buttons_icons['complete'])
         button_step_by_step = tk.Button(self.frame_footer,text=self.buttons_icons['step'])
