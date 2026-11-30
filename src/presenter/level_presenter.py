@@ -58,7 +58,6 @@ def create_level(interface : GameInterface,level : Level) -> None:
     # set start_position and arrival_position in grid
 
     start_position = input("Position de départ du robot (ex. 2,2) : ")
-    current_level.start_position = start_position # update the model
     #error manage missed
     row_robot,col_robot = parsing(start_position,",")
 
@@ -68,7 +67,6 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
 
     arrival_position = input("Position d'arriver du robot (ex. 0,0) : ")
-    current_level.arrival_position = arrival_position # update the model
     #error manage missed
     row_robot_arrival,col_robot_arrival = parsing(arrival_position,",")
 
@@ -77,28 +75,26 @@ def create_level(interface : GameInterface,level : Level) -> None:
     interface.window.after(0,interface.create_grid_main,grid.grid)
     
     # choose allowed_instructions 
+    
     allowed_instructions = input("Instructions autorisée (a : avancer(tout droit), d : tourner à droite, g : tourner à gauche, r : répéter, s : condition) ex.(adgr -> tous; ad -> avancer et tourner à droite) : ")
     allowed_instructions = ",".join(allowed_instructions).split(',')
-    
-    #current_level.allowed_instructions = allowed_instructions
+    current_level.allowed_instructions = allowed_instructions #update model
+
     interface.window.after(0,interface.create_instructions_allowed_main,allowed_instructions)
     
-    
-
     # choose number of gems
     gems_count = int(input("Nombres de gemmes à placer (ex. 3) : "))
-    current_level.gems_count = gems_count # update the model
     #error manage missed
     for g in range(1,gems_count+1):
         position_gem = input(f"Position pour la gemme n°{g} (ex.1,2) : ")
         row_gem,col_gem = parsing(position_gem,',')
         #error manage missed
-        grid.grid[row_gem][col_gem].type_cell = "gem"
+        grid.grid[row_gem][col_gem].type_cell = "gem" # update the model
         current_level.grid = grid.grid
         interface.window.after(0,interface.create_grid_main,grid.grid)
+
     # choose number of walls
     walls_count = int(input("Nombres de murs à place (ex. 2,3) : "))
-    current_level.walls_count = walls_count # update the model
     #error manage missed
     for w in range(1,walls_count+1):
         position_wall = input(f"Position pour la gemme n°{w} (ex.1,2) : ")
