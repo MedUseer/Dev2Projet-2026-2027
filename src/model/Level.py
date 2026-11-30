@@ -6,8 +6,8 @@ class Level:
         self.__title = ""
         self.__grid = [[]]
         self.__allowed_instructions = []
-        self.__max_instructions = 10
-        self.__reference_solution_instructions_count = 5
+        self.__max_instructions = 0
+        self.__reference_solution_instructions_count = 0
         
     @property
     def title(self) -> str:
