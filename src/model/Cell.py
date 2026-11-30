@@ -1,9 +1,9 @@
-TYPE_FOR_CELL = ["","gem","wall","robot","arrival"] # constant variable
+TYPE_FOR_CELL = ["empty","gem","wall","robot","arrival"] # constant variable
 
 class Cell:
     """Represent one cell of the grid."""
     
-    def __init__(self,type_cell : TYPE_FOR_CELL = "") -> None:
+    def __init__(self,type_cell : TYPE_FOR_CELL = "empty") -> None:
         
         self.__type_cell = type_cell 
     
