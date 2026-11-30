@@ -1,6 +1,8 @@
 from model.Level import Level
 from model.Grid import Grid
 from view.GameInterface import GameInterface
+import json
+import time as t
 
 def parsing(element : str, spliter : str) -> tuple:
     
@@ -10,9 +12,21 @@ def parsing(element : str, spliter : str) -> tuple:
 
     return elements[0],elements[1]
 
-def get_state_level() -> None:
-    print("enregistrement en cours ...")
-    print(current_level.__repr__)
+def record_level() -> None:
+    print("\nenregistrement en cours ...")
+    t.sleep(5)
+    with open('data/level_record.json','r') as jsonFile: # reading in json file
+        data_level = json.loads(jsonFile.read())
+
+        for w in range(len(current_level.grid)): # serialiser the objet Cell
+            for h in range(len(current_level.grid[w])):
+                current_level.grid[w][h] = current_level.grid[w][h].type_cell
+        
+        data_level.append({current_level.title:current_level.__dict__})
+        
+        with open('data/level_record.json','w') as jsonFile: # wirting in json file
+            jsonFile.write(json.dumps(data_level,indent=4))
+            print("enregistrement réussi !!!")
 
 def create_level(interface : GameInterface,level : Level) -> None:
 
@@ -27,7 +41,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
     #error manage missed
 
     current_level.title = title # update the model
-    interface.window.after(0,interface.create_header,title,get_state_level) # update view
+    interface.window.after(0,interface.create_header,title,record_level) # update view
     
     #create of grid
 
