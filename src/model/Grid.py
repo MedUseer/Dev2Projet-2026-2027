@@ -35,7 +35,7 @@ class Grid:
             self.grid.append([])
             for col in range(self.__width):
                 cell = c.Cell() # create a cell
-                cell.type_cell = "" # type empty
+                cell.type_cell = "empty" # type empty
                 self.grid[row].append(cell)
 
     def set_element_grid(self, row :int, col:int, type_cell : dict) -> None:
