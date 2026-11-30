@@ -11,8 +11,8 @@ class Level:
         self.__allowed_instructions = []
         self.__max_instructions = 10
         self.__reference_solution_instructions_count = 5
-        self.__gems_count = 3
-        self.__walls_count = 5
+        self.__gems_positions = []
+        self.__walls_positions = []
         
     @property
     def title(self) -> str:
