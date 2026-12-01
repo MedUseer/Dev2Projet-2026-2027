@@ -76,7 +76,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
     
     # choose allowed_instructions 
     
-    allowed_instructions = input("Instructions autorisée (a : avancer(tout droit), d : tourner à droite, g : tourner à gauche, r : répéter, s : condition) ex.(adgr -> tous; ad -> avancer et tourner à droite) : ")
+    allowed_instructions = input("Instructions autorisée (a : avancer(tout droit), d : tourner à droite, g : tourner à gauche, r : répéter, s : condition, c : collecter des gemmes ) ex.(adgr -> tous; ad -> avancer et tourner à droite) : ")
     allowed_instructions = ",".join(allowed_instructions).split(',')
     current_level.allowed_instructions = allowed_instructions #update model
 
