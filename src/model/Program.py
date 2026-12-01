@@ -3,13 +3,10 @@ from model.Level import Level
 
 class Program:
     
-    def __init__(self, robot : Robot, level : Level, instructions: list = None):
+    def __init__(self, robot : Robot, level : Level):
         self.__robot = robot
         self.__level = level
-        if instructions is not None:
-            self.__instructions = instructions
-        else :
-            self.__instructions = []
+        self.__instructions = []
         self.__failed_step = None
         self.__current_step = 0
         self.__error_message = ""
