@@ -23,7 +23,8 @@ class GameInterface:
             "d": emoji.emojize(":arrow_right:", language="alias"),
             "g": emoji.emojize(":arrow_left:", language="alias"),
             "r": emoji.emojize(":repeat:", language="alias"),
-            "s": "?"
+            "s": "?",
+            "c":'collect gem'
         }
 
         self.buttons_icons = {
