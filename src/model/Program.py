@@ -46,6 +46,16 @@ class Program:
         self.__error_message = message
     
     #methods
+
+    def set_instructions(self, game_instructions: list):
+            if len(game_instructions) == 0:
+                return False
+            else:
+                for instr in game_instructions:
+                    if instr in Instructions.dico_instructions:
+                        self.instructions.append(Instructions.dico_instructions[instr])
+                return True
+
     def run_step_by_step(self) -> bool:
         """
         Execute a single program instruction at the current step (current_step).
@@ -131,3 +141,13 @@ class Program:
             self.__robot.current_position = self.__level.start_position
             self.__robot.direction = "up"
             self.__robot.reset_gems()
+
+class Instructions:
+    dico_instructions = {
+        "a": "forward",
+        "d": "turn_right", 
+        "g": "turn_left",
+        "c": "collect",
+        "r": "repeat",
+        "s": "condition"
+    }
