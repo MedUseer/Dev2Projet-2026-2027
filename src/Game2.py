@@ -1,70 +1,23 @@
-import emoji # import the emoji library for display.
+import threading as th
+import model.Level as m
+import presenter.level_presenter as p
+import view.GameInterface as v
 
-dico_type_cells = {
-        "gem": "\033[32m▪\033[0m", # code ANSI
-        "wall" : emoji.emojize(":rock:"),
-        "robot" : emoji.emojize(":robot:"),
-        "arrival":emoji.emojize(":round_pushpin:"),
-        "empty":"_"
-} #
-
-"""
-MEMO tech - type of cells
-
-- 📍 --> symbol for arrival
-
-- 🪨 -> symbol for wall
-
-- 🤖 -> symbole for start/robot
-
-- ▪ (green)-> symbol for gem
-
-
-design example for grid
-|_| |_| |_|
-|_| |_| |_|
-|_| |_| |_|
-
-gem - > U+1F7E9 code unicode
-
-
-"""
-# MVP - version 1
-
-class Position:
-
-    def __init__(self,row : int,column : int):
-        self.row = row
-        self.column = column
-
-    #methods
-    
-    def get_row(self):
+if __name__ =="__main__":
+    def create_thread(reference_function,param1,param2) -> None:
         """
-            doc soon ...
         """
-        return self.row
-    
-    def get_column(self):
-        """
-            doc soon ...
-        """
-        return self.column
+        th.Thread(target=reference_function,args=[param1,param2],daemon=True).start()
 
 
-class Cell:
-    
-    def __init__(self,position : Position,type : dico_type_cells = "empty"):
-        self.position = position
-        self.type = type
+    print("Bienvenu sur la création d'un niveau :) \n")
+    interface = v.GameInterface() # create a object view
+    interface.window.geometry("1000x900")# define the window size
+    level = m.Level() # create a level object
 
-    #methods
-    def get_type(self):
-        """
-            doc soon ...
-        """
-        return self.type
+    create_thread(p.create_level,interface,level)
 
+<<<<<<< HEAD:src/Game2.py
 
 class Grid:
 
@@ -184,3 +137,6 @@ class Program:
         nbr_temp = self.instructions[instruction_nbr1]
         self.instructions[instruction_nbr1] = self.instructions[instruction_nbr2]
         self.instructions[instruction_nbr2] = nbr_temp
+=======
+    interface.window.mainloop() # start the window
+>>>>>>> origin/Hongkun:src/main.py
