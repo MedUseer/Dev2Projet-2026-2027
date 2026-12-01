@@ -48,6 +48,7 @@ class Program:
     #methods
 
     def set_instructions(self, game_instructions: list):
+            self.instructions.clear()
             if len(game_instructions) == 0:
                 return False
             else:
