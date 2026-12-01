@@ -16,7 +16,8 @@ def record_level() -> None:
             for h in range(len(current_level.grid[w])):
                 current_level.grid[w][h] = current_level.grid[w][h].type_cell
         
-        data_level.append({current_level.title:current_level.__dict__})
+        #formatage name mangling -> name normal
+        data_level.append(u.construct_dico(current_level.__dict__))
         
         with open('data/level_record.json','w') as jsonFile: # wirting in json file
             jsonFile.write(json.dumps(data_level,indent=4))
