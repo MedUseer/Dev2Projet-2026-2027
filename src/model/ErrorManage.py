@@ -5,6 +5,12 @@ class NotAllowedDomainError(Exception):
 class NotAllowedPosition(Exception):
     pass
 
+class NotAvailableCell(Exception):
+    pass
+
+class NegativeValueError(Exception):
+    pass
+
 # dimensions grid part
 class HeightGridDimensionsError(Exception):
     pass
