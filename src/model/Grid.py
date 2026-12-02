@@ -49,5 +49,8 @@ class Grid:
             raise e.RowGridDimensionsError()
         if not(col <= self.height):
             raise e.ColGridDimensionsError()
+        
+        if self.grid[row][col].type_cell != "empty":
+            raise e.NotAllowedPosition()
             
-        self.__grid[row][col].type_cell = type_cell
+        self.grid[row][col].type_cell = type_cell
