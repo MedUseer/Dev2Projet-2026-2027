@@ -67,7 +67,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     grid.grid[row_robot_arrival][col_robot_arrival].type_cell = "arrival"
     current_level.grid = grid.grid
-    interface.window.after(0,interface.create_grid_main,grid.grid)
+    interface.window.after(0,interface.create_grid_main,grid.grid,True)
     
     # choose allowed_instructions 
     
