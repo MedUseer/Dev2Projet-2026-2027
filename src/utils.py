@@ -9,8 +9,7 @@ def parsing(element : str, spliter : str) -> tuple:
     
     elements : list = []
     for el in element.split(spliter):
-        elements.append(int(el))
-
+        elements.append(el)
     return elements[0],elements[1]
 
 def format_name_mangling_to_export_data(ch: str) -> str:
