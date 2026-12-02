@@ -1,5 +1,6 @@
 from model.Level import Level
 from model.Grid import Grid
+from model.ErrorManage import *
 from view.GameInterface import GameInterface
 import utils as u
 import json
@@ -58,15 +59,23 @@ def create_level(interface : GameInterface,level : Level) -> None:
     interface.window.after(0,interface.create_grid_main,grid.grid)
     
     # set start_position and arrival_position in grid
+    while True:
+        try:
+            start_position = input("Position de départ du robot (ex. 2,2) : ")
+            #error manage missed
+            row_robot,col_robot = u.parsing(start_position,",")
 
-    start_position = input("Position de départ du robot (ex. 2,2) : ")
-    #error manage missed
-    row_robot,col_robot = u.parsing(start_position,",")
-
-    grid.grid[row_robot][col_robot].type_cell = "robot" #update the model -> Grid class
-    interface.window.after(0,interface.create_grid_main,grid.grid)
-    current_level.grid=grid.grid
-
+            grid.set_element_grid(int(row_robot),int(col_robot),"robot") #update the model -> Grid class
+            interface.window.after(0,interface.create_grid_main,grid.grid)
+            current_level.grid=grid.grid
+        except ValueError:
+            print("Veuillez entrer des nombres entiers (ex. 2,4).")
+        except NotAllowedPosition:
+            print("Attention la case est déjà occupée, veuillez choisir un autre emplacement.")
+        except RowGridDimensionsError:
+            print(f"Attention, le n° de ligne est en dehors, veuillez choisir un numéro de colonne entre 0 et {grid.height}")
+        except ColGridDimensionsError:
+            print(f"Attention, le n° de colonne est en dehors, veuillez choisir un numéro de colonne entre 0 et {grid.width}")
 
     arrival_position = input("Position d'arriver du robot (ex. 0,0) : ")
     #error manage missed
