@@ -1,12 +1,18 @@
 from model import Cell as c # import Cell module 
-
+from model import ErrorManage as e
 class Grid:
     """Represent a grid"""
     def __init__(self,height : int = 5,width : int = 5) -> None:
+
+        if not (height >=5 and height<=10):
+            raise e.HeightGridDimensionsError()
+        if not(width >=5 and width<=10):
+            raise e.WidthGridDimensionsError()
+
         self.__height = height
         self.__width = width
         self.grid = []
-        
+    
     @property
     def height(self) -> int:
         """
@@ -39,5 +45,9 @@ class Grid:
                 self.grid[row].append(cell)
 
     def set_element_grid(self, row :int, col:int, type_cell : dict) -> None:
-        
+        if not(row <= self.__width):
+            raise e.RowGridDimensionsError()
+        if not(col <= self.height):
+            raise e.ColGridDimensionsError()
+            
         self.__grid[row][col].type_cell = type_cell
