@@ -36,7 +36,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
     #error manage missed
 
     current_level.title = title # update the model
-    interface.window.after(0,interface.create_header,title,record_level) # update view
+    interface.window.after(0,interface.create_header,title,True,record_level) # update view
     
     #create of grid
 
