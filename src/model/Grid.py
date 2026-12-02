@@ -54,3 +54,17 @@ class Grid:
             raise e.NotAllowedPosition()
             
         self.grid[row][col].type_cell = type_cell
+
+    def get_count_cell_available(cell_type : Cell) -> int:
+        """
+        """
+        sum_tot = 0
+
+        for row in range(len(self.__height)):
+
+            for col in range(len(self.__grid[row])):
+
+                if self.__grid[row][col].type_cell == "empty":
+                    sum_tot += self.__grid
+                
+        return sum_tot
