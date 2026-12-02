@@ -42,8 +42,9 @@ if __name__=="__main__":
 
                     with open('data/player_record.json','w') as playerFile:
                         playerFile.write(json.dumps(player_datas,indent=4))
-                    
+                    all_level.selection_clear(0, tk.END)
                     pp.start_game(levels[i])
+                    break # because the next tour -> i = 1 and the comparaison failed (error in console !!!)
                 i+=1
 
     button = tk.Button(window, text="Jouer",command=select_level)
