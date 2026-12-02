@@ -44,7 +44,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
         try:
             dimension = input("Dimensions pour la grille (ex. 5x5) : ").lower()
             width,height = u.parsing(dimension,"x")
-            grid = Grid(int(width),int(height)) # update the model
+            grid = Grid(int(height),int(width)) # update the model
             grid.init_grid()
             current_level.grid = grid.grid
             break
@@ -62,12 +62,25 @@ def create_level(interface : GameInterface,level : Level) -> None:
     while True:
         try:
             start_position = input("Position de départ du robot (ex. 2,2) : ")
-            #error manage missed
             row_robot,col_robot = u.parsing(start_position,",")
 
             grid.set_element_grid(int(row_robot),int(col_robot),"robot") #update the model -> Grid class
             interface.window.after(0,interface.create_grid_main,grid.grid)
             current_level.grid=grid.grid
+        except ValueError:
+            print("Veuillez entrer des nombres entiers (ex. 2,4).")
+        except RowGridDimensionsError:
+            print(f"Attention, le n° de ligne est en dehors, veuillez choisir un numéro de colonne entre 0 et {grid.height}")
+        except ColGridDimensionsError:
+            print(f"Attention, le n° de colonne est en dehors, veuillez choisir un numéro de colonne entre 0 et {grid.width}")
+
+    while True:
+        try:
+            arrival_position = input("Position d'arriver du robot (ex. 0,0) : ")
+            row_robot_arrival,col_robot_arrival = u.parsing(arrival_position,",")
+            grid.set_element_grid(int(row_robot_arrival),int(col_robot_arrival),"arrival")
+            current_level.grid = grid.grid
+            interface.window.after(0,interface.create_grid_main,grid.grid,True)
         except ValueError:
             print("Veuillez entrer des nombres entiers (ex. 2,4).")
         except NotAllowedPosition:
@@ -77,13 +90,6 @@ def create_level(interface : GameInterface,level : Level) -> None:
         except ColGridDimensionsError:
             print(f"Attention, le n° de colonne est en dehors, veuillez choisir un numéro de colonne entre 0 et {grid.width}")
 
-    arrival_position = input("Position d'arriver du robot (ex. 0,0) : ")
-    #error manage missed
-    row_robot_arrival,col_robot_arrival = u.parsing(arrival_position,",")
-
-    grid.grid[row_robot_arrival][col_robot_arrival].type_cell = "arrival"
-    current_level.grid = grid.grid
-    interface.window.after(0,interface.create_grid_main,grid.grid,True)
     
     # choose allowed_instructions 
     
