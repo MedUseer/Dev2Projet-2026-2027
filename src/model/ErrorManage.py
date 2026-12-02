@@ -2,6 +2,9 @@ class NotAllowedDomainError(Exception):
     """ """
     pass
 
+class NotAllowedPosition(Exception):
+    pass
+
 # dimensions grid part
 class HeightGridDimensionsError(Exception):
     pass
