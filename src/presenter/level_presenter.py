@@ -39,14 +39,21 @@ def create_level(interface : GameInterface,level : Level) -> None:
     interface.window.after(0,interface.create_header,title,True,record_level) # update view
     
     #create of grid
+    while True:
+        try:
+            dimension = input("Dimensions pour la grille (ex. 5x5) : ").lower()
+            width,height = u.parsing(dimension,"x")
+            grid = Grid(int(width),int(height)) # update the model
+            grid.init_grid()
+            current_level.grid = grid.grid
+            break
+        except ValueError:
+            print("Veuillez entrer des nombres entier (ex. 5,7).")
+        except WidthGridDimensionsError:
+            print("Attention, le nombre de ligne doit être au minimum de 5 et au maximum de 10.")
+        except HeightGridDimensionsError:
+            print("Attention, le nombre de colonne doit être au minimum de 5 et au maximum de 10.")
 
-    dimension = input("Dimensions pour la grille (ex. 5x5) : ").lower()
-    #error manage missed
-    width,height = u.parsing(dimension,"x")
-
-    grid = Grid(width,height) # update the model
-    grid.init_grid()
-    current_level.grid = grid.grid
 
     interface.window.after(0,interface.create_grid_main,grid.grid)
     
