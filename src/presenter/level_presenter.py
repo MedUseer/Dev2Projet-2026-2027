@@ -1,16 +1,10 @@
 from model.Level import Level
 from model.Grid import Grid
 from view.GameInterface import GameInterface
+import utils as u
 import json
 import time as t
 
-def parsing(element : str, spliter : str) -> tuple:
-    
-    elements : list = []
-    for el in element.split(spliter):
-        elements.append(int(el))
-
-    return elements[0],elements[1]
 
 def record_level() -> None:
     print("\nenregistrement en cours ...")
@@ -22,7 +16,8 @@ def record_level() -> None:
             for h in range(len(current_level.grid[w])):
                 current_level.grid[w][h] = current_level.grid[w][h].type_cell
         
-        data_level.append({current_level.title:current_level.__dict__})
+        #formatage name mangling -> name normal
+        data_level.append(u.construct_dico(current_level.__dict__))
         
         with open('data/level_record.json','w') as jsonFile: # wirting in json file
             jsonFile.write(json.dumps(data_level,indent=4))
@@ -47,7 +42,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     dimension = input("Dimensions pour la grille (ex. 5x5) : ").lower()
     #error manage missed
-    width,height = parsing(dimension,"x")
+    width,height = u.parsing(dimension,"x")
 
     grid = Grid(width,height) # update the model
     grid.init_grid()
@@ -59,7 +54,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     start_position = input("Position de départ du robot (ex. 2,2) : ")
     #error manage missed
-    row_robot,col_robot = parsing(start_position,",")
+    row_robot,col_robot = u.parsing(start_position,",")
 
     grid.grid[row_robot][col_robot].type_cell = "robot" #update the model -> Grid class
     interface.window.after(0,interface.create_grid_main,grid.grid)
@@ -68,7 +63,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     arrival_position = input("Position d'arriver du robot (ex. 0,0) : ")
     #error manage missed
-    row_robot_arrival,col_robot_arrival = parsing(arrival_position,",")
+    row_robot_arrival,col_robot_arrival = u.parsing(arrival_position,",")
 
     grid.grid[row_robot_arrival][col_robot_arrival].type_cell = "arrival"
     current_level.grid = grid.grid
@@ -76,7 +71,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
     
     # choose allowed_instructions 
     
-    allowed_instructions = input("Instructions autorisée (a : avancer(tout droit), d : tourner à droite, g : tourner à gauche, r : répéter, s : condition) ex.(adgr -> tous; ad -> avancer et tourner à droite) : ")
+    allowed_instructions = input("Instructions autorisée (a : avancer(tout droit), d : tourner à droite, g : tourner à gauche, r : répéter, s : condition, c : collecter des gemmes ) ex.(adgr -> tous; ad -> avancer et tourner à droite) : ")
     allowed_instructions = ",".join(allowed_instructions).split(',')
     current_level.allowed_instructions = allowed_instructions #update model
 
@@ -87,7 +82,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
     #error manage missed
     for g in range(1,gems_count+1):
         position_gem = input(f"Position pour la gemme n°{g} (ex.1,2) : ")
-        row_gem,col_gem = parsing(position_gem,',')
+        row_gem,col_gem = u.parsing(position_gem,',')
         #error manage missed
         grid.grid[row_gem][col_gem].type_cell = "gem" # update the model
         current_level.grid = grid.grid
@@ -98,7 +93,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
     #error manage missed
     for w in range(1,walls_count+1):
         position_wall = input(f"Position pour la gemme n°{w} (ex.1,2) : ")
-        row_wall,col_wall = parsing(position_wall,',')
+        row_wall,col_wall = u.parsing(position_wall,',')
         #error manage missed
         grid.grid[row_wall][col_wall].type_cell = "wall"
         current_level.grid = grid.grid
