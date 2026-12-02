@@ -143,7 +143,7 @@ class GameInterface:
         title.place(relx=0.5,rely=0.5,anchor="center")
         instructions_count.place(relx=1,rely=1,anchor="se")
 
-    def create_grid_main(self,grid : Grid,mode : bool) -> None:
+    def create_grid_main(self,grid : Grid,mode : bool = True) -> None:
 
         self.frame_main.pack_propagate(False)
         self.frame_main.config(bg="MediumAquaMarine")
