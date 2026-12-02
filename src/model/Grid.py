@@ -11,7 +11,7 @@ class Grid:
 
         self.__height = height
         self.__width = width
-        self.grid = []
+        self.__grid = []
     
     @property
     def height(self) -> int:
@@ -29,6 +29,9 @@ class Grid:
         """
         return self.__width
 
+    @property
+    def grid(self) -> list[list]:
+        return self.__grid
 
     def init_grid(self) -> None:
         """Init the grid with cell
@@ -38,16 +41,16 @@ class Grid:
         """
 
         for row in range(self.__height):
-            self.grid.append([])
+            self.__grid.append([])
             for col in range(self.__width):
                 cell = c.Cell() # create a cell
                 cell.type_cell = "empty" # type empty
-                self.grid[row].append(cell)
+                self.__grid[row].append(cell)
 
     def set_element_grid(self, row :int, col:int, type_cell : dict) -> None:
         if not(row <= self.__width):
             raise e.RowGridDimensionsError()
-        if not(col <= self.height):
+        if not(col <= self.__height):
             raise e.ColGridDimensionsError()
         
         if self.grid[row][col].type_cell != "empty":
@@ -55,12 +58,12 @@ class Grid:
             
         self.grid[row][col].type_cell = type_cell
 
-    def get_count_cell_available(cell_type : Cell) -> int:
+    def get_count_cell_available(self,cell_type : c) -> int:
         """
         """
         sum_tot = 0
 
-        for row in range(len(self.__height)):
+        for row in range(self.__height):
 
             for col in range(len(self.__grid[row])):
 
