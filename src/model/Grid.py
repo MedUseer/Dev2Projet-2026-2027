@@ -64,7 +64,7 @@ class Grid:
 
             for col in range(len(self.__grid[row])):
 
-                if self.__grid[row][col].type_cell == "empty":
+                if self.__grid[row][col].type_cell == cell_type:
                     sum_tot += 1
                 
         return sum_tot
