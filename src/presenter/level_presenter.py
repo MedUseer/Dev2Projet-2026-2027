@@ -77,6 +77,9 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     interface.window.after(0,interface.create_instructions_allowed_main,allowed_instructions)
     
+    max_instructions = int(input("Nombres d'instruction au maximum : "))
+    current_level.max_instructions = max_instructions # update model
+
     # choose number of gems
     gems_count = int(input("Nombres de gemmes à placer (ex. 3) : "))
     #error manage missed
