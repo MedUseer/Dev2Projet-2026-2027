@@ -49,6 +49,47 @@ class Program:
         self.__error_message = message
     
     #methods
+    def do_action(self, action: str) -> bool : 
+            """ """
+            match action :
+                case "forward" :
+                    next_row, next_col = self.__robot.get_next_position()
+                    grid = self.__level.grid
+                    
+                    # check if its out of the bounds
+                    if next_row < 0 or next_row >= len(grid) or next_col < 0 or next_col >= len(grid[0]):
+                        self.__error_message = "Out of the bounds !"
+                        self.__failed_step = self.__current_step
+                        return False
+                    
+                    # check if it hits a wall
+                    if grid[next_row][next_col].type_cell == "wall" :
+                        self.__error_message = "Hit a wall !"
+                        self.__failed_step = self.__current_step
+                        return False
+                    
+                    # move forward if all check passed
+                    self.__robot.move_forward()
+                
+                case "turn_left":
+                    self.__robot.turn_left()
+                    
+                case "turn_right":
+                    self.__robot.turn_right()
+                    
+                case "collect" :
+                    row, col = self.__robot.current_position
+                    cell = self.__level.grid[row][col]
+                    if self.__robot.collect_gems(cell.type_cell):
+                        cell.type_cell = "" #gem disapear after collect
+                    
+                case _:
+                    self.__error_message = f"instructions failed : {action}"
+                    self.__failed_step = self.__current_step
+                    return False
+    
+            return True
+    
     def run_step_by_step(self) -> bool:
         """
         Execute a single program instruction at the current step (current_step).
