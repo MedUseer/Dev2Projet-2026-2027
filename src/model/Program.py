@@ -165,7 +165,7 @@ class Program:
         if not run_ok:
             return False
             
-        self.current_step += 1
+        self.__current_step += 1
         return True
     
     def run_all(self) -> bool:
