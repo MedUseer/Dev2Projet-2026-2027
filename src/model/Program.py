@@ -52,21 +52,33 @@ class Program:
         if len(game_instructions) == 0:
             return False
 
-        def parse(items):
+        def parse(instructions):
             result = []
-            for item in items:
-                if isinstance(item, list):
+            for instr in instructions:
+                if isinstance(instr, list):
                     # process the list in a list
-                    result.append(parse(item))
-                elif isinstance(item, int):
-                    result.append(item)
-                elif item in Instructions.dico_instructions:
-                    result.append(Instructions.dico_instructions[item])
+                    result.append(parse(instr))
+                elif isinstance(instr, int):
+                    result.append(instr)
+                elif instr in Instructions.dico_instructions:
+                    result.append(Instructions.dico_instructions[instr])
             return result
 
         self.instructions = parse(game_instructions)
-        print(self.instructions)
         return True
+
+    def count_instructions(self, game_instructions: list):
+        self.count = 0
+        def parse(list_instructions):
+            for instruction in list_instructions:
+                if isinstance(instruction, list):
+                    self.count += 1
+                    parse(instruction)
+                elif instruction in Instructions.dico_instructions:
+                    self.count += 1
+        parse(game_instructions)
+        return self.count
+
 
 
     def run_step_by_step(self) -> bool:
