@@ -127,8 +127,8 @@ def report_failure(self, position: Position, level: Level) -> str: #NEED TO BE A
     
     if not isinstance(level, Level):    #check if level is an object of Level
         raise TypeError("level doit être un objet de Level")
-    if not isinstance(position: Position):  #check if position is an object of Position and not a tuple
-        raise TypeError("position doit être un objet de Position")
+    if not isinstance(position, tuple) or len(position) != 2:  #check if position is a tuple 
+        raise TypeError("position doit être un tuple de Position")
     if level.is_position_valid(position):
         raise ValueError("La position est valide, aucune erreur à signaler") #check if position is valid, if yes nothing happen, if not we raise an error
     
@@ -171,7 +171,7 @@ def is_position_valid(self, position: Position) -> bool: #NEED TO BE ADD IN THE 
           row / column ne sont pas des entiers.
     """
     
-    if not isinstance(positon, Position): #check if position is an object of Position and not a tuple
+    if not isinstance(position, tuple) or len(position) != 2: #check if position is a tuple
         raise TypeError("position doit être un objet de Position")
     if not isinstance(position.row, int) or not isinstance(position.column, int): #check if the number of column or row is an int
         raise TypeError("row et column doivent être des entiers")
@@ -190,12 +190,3 @@ def is_position_valid(self, position: Position) -> bool: #NEED TO BE ADD IN THE 
         return True #check if the cell is a wall, it returns False if it is. So the robot cant go there
     
 
-def reset(self) -> None: #NEED TO BE ADD IN THE CLASS PROGRAMM
-    """reset the level"""
-    
-    self.__current_step = 0
-    self.__failed_step = None
-    self.__error_message = ""
-    self.__robot.current_position = self.__level.start_position
-    self.__robot.direction = "up"
-    self.__robot.collected_gems = 0 #voir si hongkun a le même setter, il en a pas donc je suppose qu'on peut mettre ça
