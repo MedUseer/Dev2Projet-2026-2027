@@ -23,7 +23,8 @@ class GameInterface:
             "d": emoji.emojize(":arrow_right:", language="alias"),
             "g": emoji.emojize(":arrow_left:", language="alias"),
             "r": emoji.emojize(":repeat:", language="alias"),
-            "s": "?"
+            "s": "?",
+            "c":'collect gem'
         }
 
         self.buttons_icons = {
@@ -125,23 +126,24 @@ class GameInterface:
             w.bind("<Button-3>", lambda event: bloc.destroy())
 
 
-    def create_header(self,title : str, record_level : str) -> None:
+    def create_header(self,title : str,mode : bool, record_level : str|None = None) -> None:
         title_font = tf.Font(family="TimesNewRoman",size=20)
         text_font = tf.Font(family="TimesNewRoman",size=12)
         self.frame_header.pack_propagate(False)
         self.frame_header.config(bg="PaleGreen2")
+        if mode:
+            btn_record_level = tk.Button(self.frame_header,text="enregistrer le niveau",command=record_level)#button for show the stateful of current level
+            btn_record_level.pack(pady=15,side="left")
 
-        btn_record_level = tk.Button(self.frame_header,text="enregistrer le niveau",command=record_level)#button for show the stateful of current level
         title = tk.Label(self.frame_header,text=title,font=title_font,bg="PaleGreen2",fg="white") # title
         instructions_count = tk.Label(self.frame_header,text="instructions en cours 0/10",font=text_font,bg="PaleGreen2",fg="white") #instructions ...
 
         #positionning
         self.frame_header.pack()#relx=0.5,rely=0,anchor="n",width=600,height=200
-        btn_record_level.pack(pady=15,side="left")
         title.place(relx=0.5,rely=0.5,anchor="center")
         instructions_count.place(relx=1,rely=1,anchor="se")
 
-    def create_grid_main(self,grid : Grid) -> None:
+    def create_grid_main(self,grid : Grid,mode : bool = True) -> None:
 
         self.frame_main.pack_propagate(False)
         self.frame_main.config(bg="MediumAquaMarine")
@@ -154,8 +156,11 @@ class GameInterface:
 
         for row in range(len(grid)):
             for col in range(len(grid[row])):
+                if mode:
+                    cell = tk.Label(frame_grid,text=self.type_cells[grid[row][col].type_cell],width=6,height=3,relief="ridge") # create a cell
+                else:
+                    cell = tk.Label(frame_grid,text=self.type_cells[grid[row][col]],width=6,height=3,relief="ridge") # create a cell
 
-                cell = tk.Label(frame_grid,text=self.type_cells[grid[row][col].type_cell],width=6,height=3,relief="ridge") # create a cell
                 cell.config(bg="white")
                 cell.grid(row=row,column=col)
 

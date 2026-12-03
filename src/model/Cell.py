@@ -4,7 +4,8 @@ class Cell:
     """Represent one cell of the grid."""
     
     def __init__(self,type_cell : TYPE_FOR_CELL = "empty") -> None:
-        
+        if type_cell not in TYPE_FOR_CELL:
+            raise NotAllowedDomainError()
         self.__type_cell = type_cell 
     
     @property
