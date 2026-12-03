@@ -1,14 +1,4 @@
-class Level:
-    """Temporary class Level, used only for local testing of F-04;
-    replace when merging the code."""
-
-    def __init__(self, max_instructions: int = 10,
-                 reference_solution_instructions_count: int = 5) -> None:
-        self.max_instructions = max_instructions
-        self.reference_solution_instructions_count = reference_solution_instructions_count
-
-
-
+from model.Level import Level
 
 def report_failure(self, position: tuple[int, int], level: Level) -> str: #NEED TO BE ADD IN THE CLASS PROGRAM
 
@@ -57,8 +47,8 @@ def report_failure(self, position: tuple[int, int], level: Level) -> str: #NEED 
 
     height = len(level.grid)
     width = len(level.grid[0])
-
     
+    row, col = position 
 
     inside = (0 <= row < height and 0 <= col < width ) #We put in this var if the cell is in the grid, it returns True or False
                                                                                                  #if both are true, the cell is in the grid
@@ -93,20 +83,22 @@ def is_position_valid(self, position: tuple[int, int]) -> bool: #NEED TO BE ADD 
         - Lève une TypeError si position n'est pas un tuple de deux
           éléments ou si la ligne / la colonne ne sont pas des entiers.
     """
+    row, col = position
     
     if not isinstance(position, tuple) or len(position) != 2: #check if position is a tuple
-        raise TypeError("position doit être un objet de Position")
+        raise TypeError("position doit être un tuple (ligne, colonne)")
     if not isinstance(row, int) or not isinstance(col, int): #check if the number of column or row is an int
         raise TypeError("row et column doivent être des entiers")
 
     height = len(self.grid)
     width = len(self.grid[0])
 
+    
 
     if not (0 <= row < height and 0 <= col < width): #(self because method is in level) not because we want to know if the cell IS NOT in the grid
         return False 
     
-    cell = self.grid[position.row][position.column]
+    cell = self.grid[row][col]
     if cell.type_cell == "wall":
         return False
     else:
