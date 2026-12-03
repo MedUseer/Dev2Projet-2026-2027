@@ -109,18 +109,25 @@ class Program:
         
         instruction = self.__instructions[self.__current_step]
         
-        #if its a repeat instruction
+        #if its a repeat or a if-else instruction
         if isinstance(instruction, list):
-            repeat_count = instruction[0]
-            sub_actions = instruction[1:]  
+            
+            # repeat
+            if isinstance(instruction[0], int):
+                repeat_count = instruction[0]
+                sub_actions = instruction[1:]  
 
-            for _ in range(repeat_count):
-                for action in sub_actions:
-                    ok = self.do_action(action)
-                    if not ok:
-                        return False
-
-        #TODO :if its a if-else instruction
+                for _ in range(repeat_count):
+                    for action in sub_actions:
+                        ok = self.do_action(action)
+                        if not ok:
+                            return False
+                        
+            #TODO :if-else
+            if isinstance(instruction[0], str):
+                condition = instruction[0]
+                if_actions = instruction[1:]
+                pass
 
         #if its a normal instruction
         else:
