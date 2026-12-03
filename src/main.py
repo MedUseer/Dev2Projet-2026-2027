@@ -89,7 +89,7 @@ class LevelResult:
         return stars
 
 
-def report_failure(self, position: Position, level: Level) -> str: #NEED TO BE ADD IN THE CLASS PROGRAM
+def report_failure(self, position: tuple[int, int], level: Level) -> str: #NEED TO BE ADD IN THE CLASS PROGRAM
 
     """
     Enregistre l'échec de l'essai en cours et construit le message
@@ -102,8 +102,8 @@ def report_failure(self, position: Position, level: Level) -> str: #NEED TO BE A
         - Une exécution est en cours : current_step est l'indice de
           l'instruction en cours, compris entre 0 et len(instructions) - 1.
         - level est un objet Level correctement initialisé.
-        - position est un objet Position correspondant à la case que le
-          robot a tenté d'atteindre, et level.is_position_valid(position)
+        - position est un tuple (ligne, colonne) correspondant à la case
+          que le robot a tenté d'atteindre,, et level.is_position_valid(position)
           vaut False.
 
     POST:
@@ -120,8 +120,8 @@ def report_failure(self, position: Position, level: Level) -> str: #NEED TO BE A
           (EF-04.5, EF-04.6).
         - Le message est neutre et ne contient aucun terme culpabilisant
           comme « Perdu » ou « Game over » (ENF-03, ENF-09).
-        - Lève une TypeError si position n'est pas un objet Position ou si
-          level n'est pas un objet Level, une ValueError si position est
+        - Lève une TypeError si position n'est pas un tuple de deux
+          éléments ou si level n'est pas un objet Level, une ValueError si position est
           valide (aucune erreur à signaler).
     """
     
@@ -148,7 +148,7 @@ def report_failure(self, position: Position, level: Level) -> str: #NEED TO BE A
     return self.__error_message  
 
 
-def is_position_valid(self, position: Position) -> bool: #NEED TO BE ADD IN THE CLASS LEVEL
+def is_position_valid(self, position: tuple[int, int]) -> bool: #NEED TO BE ADD IN THE CLASS LEVEL
     """
     Vérifie si le robot peut se rendre sur la case indiquée par position.
 
@@ -157,9 +157,9 @@ def is_position_valid(self, position: Position) -> bool: #NEED TO BE ADD IN THE 
           est créée et initialisée.
         - self.grid est une liste de lignes non vide, dont chaque ligne
           est une liste de cases (Cell) de même longueur.
-        - position est un objet Position dont les attributs row et column
-          sont des entiers. Ils peuvent être en dehors des limites de la
-          grille : c'est justement ce que la méthode vérifie.
+        - position est un tuple (ligne, colonne) de deux entiers. Ils
+          peuvent être en dehors des limites de la grille : c'est
+          justement ce que la méthode vérifie.
 
     POST:
         - Retourne False si la position est en dehors de la grille
@@ -169,8 +169,8 @@ def is_position_valid(self, position: Position) -> bool: #NEED TO BE ADD IN THE 
           (RM-06, EF-04.1).
         - Retourne True dans tous les autres cas.
         - La grille et le niveau ne sont pas modifiés.
-        - Lève une TypeError si position n'est pas un objet Position ou si
-          row / column ne sont pas des entiers.
+        - Lève une TypeError si position n'est pas un tuple de deux
+          éléments ou si la ligne / la colonne ne sont pas des entiers.
     """
     
     if not isinstance(position, tuple) or len(position) != 2: #check if position is a tuple
