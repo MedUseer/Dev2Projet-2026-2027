@@ -51,6 +51,34 @@ class Program:
     #methods
     def do_action(self, action: str) -> bool : 
             """ """
+            #if its a repeat or a if-else instruction (list)
+            if isinstance(action, list):
+                
+                if len(action) < 2:
+                    self.__error_message = f"Invalid block : {action}"
+                    self.__failed_step = self.__current_step
+                    return False
+                
+                # in case repeat
+                if isinstance(action[0], int):
+                    repeat_count = action[0]
+                    sub_actions = action[1:]  
+    
+                    for _ in range(repeat_count):
+                        for sub in sub_actions:
+                            run_ok = self.do_action(sub)
+                            if not run_ok:
+                                return False
+                    return True
+                            
+                #TODO: in case if-else
+                if isinstance(action[0], str):
+                    condition = action[0]
+                    if_actions = action[1:]
+                    pass
+                    
+    
+            #if its a normal instruction            
             match action :
                 case "forward" :
                     next_row, next_col = self.__robot.get_next_position()
@@ -109,32 +137,9 @@ class Program:
         
         instruction = self.__instructions[self.__current_step]
         
-        #if its a repeat or a if-else instruction
-        if isinstance(instruction, list):
-            
-            # repeat
-            if isinstance(instruction[0], int):
-                repeat_count = instruction[0]
-                sub_actions = instruction[1:]  
-
-                for _ in range(repeat_count):
-                    for action in sub_actions:
-                        ok = self.do_action(action)
-                        if not ok:
-                            return False
-                        
-            #TODO :if-else
-            if isinstance(instruction[0], str):
-                condition = instruction[0]
-                if_actions = instruction[1:]
-                pass
-
-        #if its a normal instruction
-        else:
-            ok = self.do_action(instruction)
-            if not ok:
-                return False
-        
+        run_ok = self.do_action(instruction)
+        if not run_ok:
+            return False
             
         self.current_step += 1
         return True
