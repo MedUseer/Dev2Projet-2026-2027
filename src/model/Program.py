@@ -49,6 +49,25 @@ class Program:
         self.__error_message = message
     
     #methods
+    def check_condition(self, condition: str) -> bool:
+        """ """
+        grid = self.__level.grid
+        
+        match condition:
+            case "wall":
+                next_row, next_col = self.__robot.get_next_position()
+                is_out_of_the_bounds = next_row < 0 or next_row >= len(grid) or next_col < 0 or next_col >= len(grid[0])
+                if is_out_of_the_bounds:
+                    return False
+                return grid[next_row][next_col].type_cell == "wall"
+            
+            case "gem":
+                row, col = self.__robot.current_position
+                return grid[row][col].type_cell == "gem"
+            
+            case _ :
+                return False
+    
     def do_action(self, action: str) -> bool : 
             """ """
             #if its a repeat or a if-else instruction (list)
