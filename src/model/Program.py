@@ -48,14 +48,26 @@ class Program:
     #methods
 
     def set_instructions(self, game_instructions: list):
-            self.instructions.clear()
-            if len(game_instructions) == 0:
-                return False
-            else:
-                for instr in game_instructions:
-                    if instr in Instructions.dico_instructions:
-                        self.instructions.append(Instructions.dico_instructions[instr])
-                return True
+        self.instructions.clear()
+        if len(game_instructions) == 0:
+            return False
+
+        def parse(items):
+            result = []
+            for item in items:
+                if isinstance(item, list):
+                    # process the list in a list
+                    result.append(parse(item))
+                elif isinstance(item, int):
+                    result.append(item)
+                elif item in Instructions.dico_instructions:
+                    result.append(Instructions.dico_instructions[item])
+            return result
+
+        self.instructions = parse(game_instructions)
+        print(self.instructions)
+        return True
+
 
     def run_step_by_step(self) -> bool:
         """
