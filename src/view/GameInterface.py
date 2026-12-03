@@ -3,6 +3,7 @@ from tkinter import font as tf
 from tkinter import ttk  
 from model.Grid import Grid 
 from model.Level import Level
+import presenter.level_presenter as presenter
 import emoji
 class GameInterface:
     """Represent a GUI interface"""
@@ -182,10 +183,36 @@ class GameInterface:
         self.frame_footer.pack_propagate(False)
         self.frame_footer.config(bg="PaleGreen")
 
-        button_run_complete = tk.Button(self.frame_footer,text=self.buttons_icons['complete'])
+        button_run_complete = tk.Button(self.frame_footer,text=self.buttons_icons['complete'], command=presenter.send_and_run)
         button_step_by_step = tk.Button(self.frame_footer,text=self.buttons_icons['step'])
         button_run_complete.place(relx=0,rely=0.5,x=20,anchor='w')
         button_step_by_step.place(relx=0,rely=0.5,x=80,anchor='w')
 
         #positionning
         self.frame_footer.pack()
+
+    def get_instructions(self, zone=None) -> list:
+        if zone is None:
+            zone = self.frame_instructions
+
+        program = []
+
+        for bloc in zone.winfo_children():
+            # 1. Simple instruction ('a', 'd', 'g', 'c')
+            if hasattr(bloc, "selection"):
+                program.append(bloc.selection)
+
+            # 2. Repeat block ('r') -> [3, "d", "c"]
+            elif hasattr(bloc, "cpt"):
+                count = int(bloc.cpt.get())
+                body = self.get_instructions(bloc.corps)
+                program.append([count, *body])
+
+            # 3. If/Else block ('s')
+            elif hasattr(bloc, "condition"):
+                cond = bloc.condition.get()
+                if_body = self.get_instructions(bloc.corps_instructions)
+                else_body = self.get_instructions(bloc.corps_else)
+                program.append([cond, if_body, else_body])
+
+        return program
