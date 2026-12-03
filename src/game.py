@@ -290,6 +290,47 @@ class Program:
         self.__error_message = message
     
     #methods
+    def do_action(self, action: str) ->bool : 
+        """ """
+        match action :
+            case "forward" :
+                next_row, next_col = self.__robot.get_next_position()
+                grid = self.__level.grid
+                
+                # check if its out of the bounds
+                if next_row < 0 or next_row >= len(grid) or next_col < 0 or next_col >= len(grid[0]):
+                    self.__error_message = "Out of the bounds !"
+                    self.__failed_step = self.__current_step
+                    return False
+                
+                # check if it hits a wall
+                if grid[next_row][next_col].type_cell == "wall" :
+                    self.__error_message = "Hit a wall !"
+                    self.__failed_step = self.__current_step
+                    return False
+                
+                # move forward if all check passed
+                self.__robot.move_forward()
+            
+            case "turn_left":
+                self.__robot.turn_left()
+                
+            case "turn_right":
+                self.__robot.turn_right()
+                
+            case "collect" :
+                row, col = self.__robot.current_position
+                cell = self.__level.grid[row][col]
+                if self.__robot.collect_gems(cell.type_cell):
+                    cell.type_cell = "" #gem disapear after collect
+                
+            case _:
+                self.__error_message = f"instructions failed : {action}"
+                self.__failed_step = self.__current_step
+                return False
+
+        return True
+    
     def run_step_by_step(self) -> bool:
         """
         Execute a single program instruction at the current step (current_step).
@@ -303,7 +344,33 @@ class Program:
             - Updates failed_step and error_message if a collision (RM-06) or going out of bounds occurs.
             - Returns True if the step succeeds, False if blocked or on failure.
         """
-        pass
+        if self.__current_step >= len(self.__instructions) :
+            return False
+        
+        instruction = self.__instructions[self.__current_step]
+        
+        #if its a repeat instruction
+        if isinstance(instruction, list):
+            repeat_count = instruction[0]
+            sub_actions = instruction[1:]  
+
+            for _ in range(repeat_count):
+                for action in sub_actions:
+                    ok = self.do_action(action)
+                    if not ok:
+                        return False
+
+        #TODO :if its a if-else instruction
+
+        #if its a normal instruction
+        else:
+            ok = self.do_action(instruction)
+            if not ok:
+                return False
+        
+            
+        self.current_step += 1
+        return True
     
     def run_all(self) -> bool:
         """
@@ -377,82 +444,34 @@ class Program:
             self.__robot.reset_gems()
 
 #demo
-if __name__ == "__main__" :
-    
-    # 5x5，depart (4, 0)，arrival (3, 1)， gem(3, 0)）
+if __name__ == "__main__":
+
     grid = Grid(5, 5)
     grid.init_grid()
     grid.grid[3][0].type_cell = "gem"
-    grid.grid[2][2].type_cell = "wall"
     grid.grid[3][1].type_cell = "arrival"
+    grid.grid[2][0].type_cell = "wall"
 
     level = Level()
-    level.grid = grid.grid          # list[list]
+    level.grid = grid.grid
     level.start_position = (4, 0)
     level.arrival_position = (3, 1)
-    
+
     robot = Robot(current_position=level.start_position, direction="up")
-
-    raw_instructions = ["forward", "turn_left", "turn_right", "collect", [2, "forward"]]
-    prog = Program(robot=robot, level=level, instructions=raw_instructions)
-
 
     def robot_status(r: Robot) -> str:
         return f"{r.current_position} {r.get_direction_symbol()}"
 
-    print("=== 1. Init ===")
-    print(prog.instructions)
-    print("robot pos init:", robot_status(robot))
-    print("reached?:", prog.reached())  # -> False
+    robot = Robot(current_position=(4, 0), direction="up")
+    prog = Program(
+        robot=robot,
+        level=level,
+        instructions=["turn_right", [2, "forward"], "turn_left", [2, "forward"]]
+    )
 
-
-    print("\n=== 2. forward and collect ===")
-    robot.move_forward()  # (4, 0) -> (3, 0)
-    print("pos after forward:", robot_status(robot))
-    row, col = robot.current_position
-    cell_type = level.grid[row][col].type_cell 
-    print(cell_type)  # type of (3, 0) -> gem
-    
-    got_gem = robot.collect_gems(cell_type)
-    if got_gem:
-        # Simulates Program.run_step_by_step(), turn "gem" to "" after collect
-        level.grid[row][col].type_cell = "" 
-    print("got gem?:", got_gem, "| gems collected:", robot.collected_gems)
-
-
-    print("\n=== 3. turn right, left and reached ===")
-    robot.turn_right()    # up -> right
-    print("direction after turn right:", robot.direction, robot.get_direction_symbol())
-    
-    robot.move_forward()  # (3, 0) -> (3, 1) arrival
-    print("pos after forward:", robot_status(robot))
-    
-    robot.turn_left()     # right -> up
-    print("direction after turn left:", robot.direction, robot.get_direction_symbol())
-    print("reached? :", prog.reached())  # -> True
-    
-    
-    print("\n=== 4. gem status and reset ===")
-    print("is collected gem still in grid? :", grid.grid[3][0].type_cell)   # type of (3, 0) -> ""
-    
-    # Simulate re-loading an initial level
-    new_grid = Grid(5, 5)
-    new_grid.init_grid()
-    new_grid.grid[3][0].type_cell = "gem"
-    new_grid.grid[2][2].type_cell = "wall"
-    new_grid.grid[3][1].type_cell = "arrival"
-
-    new_level = Level()
-    new_level.grid = new_grid.grid
-    new_level.start_position = (4, 0)
-    new_level.arrival_position = (3, 1)
-    
-    prog.current_step = 3   #change for verify reset
-    
-    prog.reset(new_level)
-    print("after reset - robot pos:", robot_status(robot))                     # -> (4, 0) ⬆︎
-    print("after reset - gems collected:", robot.collected_gems)               # -> 0
-    print("after reset - gem back in grid?:", prog.level.grid[3][0].type_cell) # type of (3, 0) -> gem
-    print("after reset - current_step:", prog.current_step)                    # -> 0
-    print("after reset - reached?:", prog.reached())                           # -> False
-    print("after reset - instructions kept?:", prog.instructions)              # -> no change
+    while prog.current_step < len(prog.instructions):
+        ok = prog.run_step_by_step()
+        print(f"step={prog.current_step} | ok={ok} | pos={robot_status(robot)}")
+        if not ok:
+            print("failed_step:", prog.failed_step, "| error:", prog.error_message)
+            break
