@@ -128,7 +128,7 @@ def report_failure(self, position: Position, level: Level) -> str: #NEED TO BE A
     if not isinstance(level, Level):    #check if level is an object of Level
         raise TypeError("level doit être un objet de Level")
     if not isinstance(position, tuple) or len(position) != 2:  #check if position is a tuple 
-        raise TypeError("position doit être un tuple de Position")
+        raise TypeError("position doit être un tuple (ligne, colonne)")
     if level.is_position_valid(position):
         raise ValueError("La position est valide, aucune erreur à signaler") #check if position is valid, if yes nothing happen, if not we raise an error
     
@@ -137,7 +137,9 @@ def report_failure(self, position: Position, level: Level) -> str: #NEED TO BE A
     height = len(level.grid)
     width = len(level.grid[0])
 
-    inside = (0 <= position.row < height and 0 <= position.column < width ) #We put in this var if the cell is in the grid, it returns True or False
+    
+
+    inside = (0 <= row < height and 0 <= col < width ) #We put in this var if the cell is in the grid, it returns True or False
                                                                                                  #if both are true, the cell is in the grid
     if not inside:
         self.__error_message = f"Le robot a essayé de sortir de la grille à l'étape {self.__failed_step}." #message if the robot is outside
@@ -173,14 +175,14 @@ def is_position_valid(self, position: Position) -> bool: #NEED TO BE ADD IN THE 
     
     if not isinstance(position, tuple) or len(position) != 2: #check if position is a tuple
         raise TypeError("position doit être un objet de Position")
-    if not isinstance(position.row, int) or not isinstance(position.column, int): #check if the number of column or row is an int
+    if not isinstance(row, int) or not isinstance(col, int): #check if the number of column or row is an int
         raise TypeError("row et column doivent être des entiers")
 
     height = len(self.grid)
     width = len(self.grid[0])
 
 
-    if not (0 <= position.row < height and 0 <= position.column < width): #(self because method is in level) not because we want to know if the cell IS NOT in the grid
+    if not (0 <= row < height and 0 <= col < width): #(self because method is in level) not because we want to know if the cell IS NOT in the grid
         return False 
     
     cell = self.grid[position.row][position.column]
