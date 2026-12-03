@@ -48,15 +48,16 @@ class Grid:
                 self.__grid[row].append(cell)
 
     def set_element_grid(self, row :int, col:int, type_cell : dict) -> None:
-        if not(row <= self.__width):
-            raise e.RowGridDimensionsError()
-        if not(col <= self.__height):
-            raise e.ColGridDimensionsError()
+        if row > self.__height:
+            raise e.RowPositionError()
+        if col > self.__width:
+            raise e.ColPositionError()
         
-        if self.grid[row][col].type_cell != "empty":
+        if self.__grid[row][col].type_cell != "empty":
             raise e.NotAllowedPosition()
-            
-        self.grid[row][col].type_cell = type_cell
+        
+
+        self.__grid[row][col].type_cell = type_cell
 
     def get_count_cell_available(self,cell_type : c) -> int:
         """
