@@ -81,7 +81,101 @@ class Program:
 
 
 
+    def check_condition(self, condition: str) -> bool:
+        """ """
+        grid = self.__level.grid
+        
+        match condition:
+            case "wall":
+                next_row, next_col = self.__robot.get_next_position()
+                is_out_of_the_bounds = next_row < 0 or next_row >= len(grid) or next_col < 0 or next_col >= len(grid[0])
+                if is_out_of_the_bounds:
+                    return False
+                return grid[next_row][next_col].type_cell == "wall"
+            
+            case "gem":
+                row, col = self.__robot.current_position
+                return grid[row][col].type_cell == "gem"
+            
+            case _ :
+                return False
+    
+    def do_action(self, action: str) -> bool : 
+            """ """
+            #if its a repeat or a if-else instruction (list)
+            if isinstance(action, list):
+                
+                if len(action) < 2:
+                    self.__error_message = f"Invalid block : {action}"
+                    self.__failed_step = self.__current_step
+                    return False
+                
+                # in case repeat
+                if isinstance(action[0], int):
+                    repeat_count = action[0]
+                    sub_actions = action[1:]  
+    
+                    for _ in range(repeat_count):
+                        for sub in sub_actions:
+                            run_ok = self.do_action(sub)
+                            if not run_ok:
+                                return False
+                    return True
+                            
+                #in case if-else
+                if isinstance(action[0], str):
+                    condition = action[0]
+                    if_actions = action[1:]
+                    
+                    if self.check_condition(condition):
+                        for sub in if_actions:
+                            run_ok = self.do_action(sub)
+                            if not run_ok:
+                                return False
+                    return True
+                    
+            #if its a normal instruction            
+            match action :
+                case "forward" :
+                    next_row, next_col = self.__robot.get_next_position()
+                    grid = self.__level.grid
+                    
+                    # check if its out of the bounds
+                    if next_row < 0 or next_row >= len(grid) or next_col < 0 or next_col >= len(grid[0]):
+                        self.__error_message = "Out of the bounds !"
+                        self.__failed_step = self.__current_step
+                        return False
+                    
+                    # check if it hits a wall
+                    if grid[next_row][next_col].type_cell == "wall" :
+                        self.__error_message = "Hit a wall !"
+                        self.__failed_step = self.__current_step
+                        return False
+                    
+                    # move forward if all check passed
+                    self.__robot.move_forward()
+                
+                case "turn_left":
+                    self.__robot.turn_left()
+                    
+                case "turn_right":
+                    self.__robot.turn_right()
+                    
+                case "collect" :
+                    row, col = self.__robot.current_position
+                    cell = self.__level.grid[row][col]
+                    if self.__robot.collect_gems(cell.type_cell):
+                        cell.type_cell = "" #gem disapear after collect
+                    
+                case _:
+                    self.__error_message = f"instructions failed : {action}"
+                    self.__failed_step = self.__current_step
+                    return False
+    
+            return True
+    
     def run_step_by_step(self) -> bool:
+        print(self.__current_step)
         """
         Execute a single program instruction at the current step (current_step).
 
@@ -94,7 +188,16 @@ class Program:
             - Updates failed_step and error_message if a collision (RM-06) or going out of bounds occurs.
             - Returns True if the step succeeds, False if blocked or on failure.
         """
-        pass
+        #check current step
+        instruction = self.__instructions[self.__current_step]
+        
+        run_ok = self.do_action(instruction)
+        if not run_ok:
+            return False
+            
+        self.__current_step += 1
+        print(self.__current_step)
+        return True
     
     def run_all(self) -> bool:
         """

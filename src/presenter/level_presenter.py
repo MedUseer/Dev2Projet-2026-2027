@@ -31,7 +31,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     """ """
     
-    global current_level, current_interface, robot
+    global current_level, current_interface, robot, grid
     current_level = level
     current_interface = interface
     
@@ -124,3 +124,5 @@ def send_and_run() -> None:
     program = current_interface.get_instructions()
     print(program)
     prog.set_instructions(program)
+    prog.run_step_by_step()
+    current_interface.create_grid_main(grid.grid)
