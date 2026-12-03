@@ -103,7 +103,34 @@ class Program:
             - Updates failed_step and error_message if a collision (RM-06) or going out of bounds occurs.
             - Returns True if the step succeeds, False if blocked or on failure.
         """
-        pass
+        #check current step
+        if self.__current_step >= len(self.__instructions) :
+            return False
+        
+        instruction = self.__instructions[self.__current_step]
+        
+        #if its a repeat instruction
+        if isinstance(instruction, list):
+            repeat_count = instruction[0]
+            sub_actions = instruction[1:]  
+
+            for _ in range(repeat_count):
+                for action in sub_actions:
+                    ok = self.do_action(action)
+                    if not ok:
+                        return False
+
+        #TODO :if its a if-else instruction
+
+        #if its a normal instruction
+        else:
+            ok = self.do_action(instruction)
+            if not ok:
+                return False
+        
+            
+        self.current_step += 1
+        return True
     
     def run_all(self) -> bool:
         """
