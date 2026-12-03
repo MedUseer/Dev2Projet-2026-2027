@@ -90,13 +90,18 @@ class Program:
                                 return False
                     return True
                             
-                #TODO: in case if-else
+                #in case if-else
                 if isinstance(action[0], str):
                     condition = action[0]
                     if_actions = action[1:]
-                    pass
                     
-    
+                    if self.check_condition(condition):
+                        for sub in if_actions:
+                            run_ok = self.do_action(sub)
+                            if not run_ok:
+                                return False
+                    return True
+                    
             #if its a normal instruction            
             match action :
                 case "forward" :
