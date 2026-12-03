@@ -1,10 +1,14 @@
 from model.Level import Level
 from model.Grid import Grid
 from view.GameInterface import GameInterface
+from model.Program import Program
+from model.Robot import Robot
 import utils as u
 import json
 import time as t
+import main
 
+robot = None
 
 def record_level() -> None:
     print("\nenregistrement en cours ...")
@@ -27,8 +31,9 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     """ """
     
-    global current_level
+    global current_level, current_interface, robot
     current_level = level
+    current_interface = interface
     
     #create the title 
     title = str(input("Titre du niveau : "))
@@ -59,6 +64,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
     grid.grid[row_robot][col_robot].type_cell = "robot" #update the model -> Grid class
     interface.window.after(0,interface.create_grid_main,grid.grid)
     current_level.grid=grid.grid
+    robot = Robot((row_robot,col_robot),"up")
 
 
     arrival_position = input("Position d'arriver du robot (ex. 0,0) : ")
@@ -101,6 +107,9 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     current_level.grid = grid.grid # update the model
 
+    def get_robot() -> object:
+        return robot
+
     print("Test du niveau")
     
     # code test level 
@@ -108,4 +117,10 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     # create the footer with 2 buttons -> 'complete' and 'step_by_step'
     interface.window.after(5,interface.create_start_program_footer)
-    
+
+
+def send_and_run() -> None:
+    prog = Program(main.get_level,robot)
+    program = current_interface.get_instructions()
+    print(program)
+    prog.set_instructions(program)
