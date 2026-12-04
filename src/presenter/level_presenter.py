@@ -6,7 +6,6 @@ from model.Robot import Robot
 import utils as u
 import json
 import time as t
-import main
 
 robot = None
 
@@ -31,7 +30,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     """ """
     
-    global current_level, current_interface, robot, grid
+    global current_level, current_interface, robot, grid, prog
     current_level = level
     current_interface = interface
     
@@ -107,6 +106,8 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     current_level.grid = grid.grid # update the model
 
+    prog = Program(robot, level)
+
     def get_robot() -> object:
         return robot
 
@@ -120,9 +121,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
 
 def send_and_run() -> None:
-    prog = Program(main.get_level,robot)
     program = current_interface.get_instructions()
-    print(program)
     prog.set_instructions(program)
     prog.run_step_by_step()
     current_interface.create_grid_main(grid.grid)
