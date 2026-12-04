@@ -10,6 +10,7 @@ class Program:
         self.__failed_step = None
         self.__current_step = 0
         self.__error_message = ""
+        self.__under_cell = "empty"
     
     #properties
     @property
@@ -94,8 +95,8 @@ class Program:
                 return grid[next_row][next_col].type_cell == "wall"
             
             case "gem":
-                row, col = self.__robot.current_position
-                return grid[row][col].type_cell == "gem"
+                #when robot step on gems, store the cell type with "under cell"
+                return self.__under_cell == "gem"
             
             case _ :
                 return False
@@ -137,6 +138,7 @@ class Program:
             #if its a normal instruction            
             match action :
                 case "forward" :
+                    old_row, old_col = self.__robot.current_position
                     next_row, next_col = self.__robot.get_next_position()
                     grid = self.__level.grid
                     
@@ -152,7 +154,11 @@ class Program:
                         self.__failed_step = self.__current_step
                         return False
                     
-                    # move forward if all check passed
+                    # move forward the robot if all check passed
+                    grid[old_row][old_col].type_cell = self.__under_cell    # Restore the cell the robot is leaving (ex. uncollected "gem")
+                    self.__under_cell = grid[next_row][next_col].type_cell  # Save the original type of the destination cell before overwriting it
+                    
+                    grid[next_row][next_col].type_cell = "robot"
                     self.__robot.move_forward()
                 
                 case "turn_left":
@@ -162,10 +168,8 @@ class Program:
                     self.__robot.turn_right()
                     
                 case "collect" :
-                    row, col = self.__robot.current_position
-                    cell = self.__level.grid[row][col]
-                    if self.__robot.collect_gems(cell.type_cell):
-                        cell.type_cell = "" #gem disapear after collect
+                    if self.__robot.collect_gems(self.__under_cell):
+                        self.__under_cell = "empty" #gem disapear after collect
                     
                 case _:
                     self.__error_message = f"instructions failed : {action}"
@@ -175,7 +179,6 @@ class Program:
             return True
     
     def run_step_by_step(self) -> bool:
-        print(self.__current_step)
         """
         Execute a single program instruction at the current step (current_step).
 
@@ -189,6 +192,10 @@ class Program:
             - Returns True if the step succeeds, False if blocked or on failure.
         """
         #check current step
+        if self.__under_cell == "arrival":
+            return False
+        if self.__current_step >= len(self.__instructions):
+            return False
         instruction = self.__instructions[self.__current_step]
         
         run_ok = self.do_action(instruction)
@@ -264,6 +271,7 @@ class Program:
         self.__current_step = 0
         self.__failed_step = None
         self.__error_message = ""
+        self.__under_cell = "empty"
         
         if self.__robot is not None:
             self.__robot.current_position = self.__level.start_position
