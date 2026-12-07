@@ -2,7 +2,7 @@ from model import Cell as c # import Cell module
 from model import ErrorManage as e
 class Grid:
     """Represent a grid"""
-    def __init__(self,height : int = 5,width : int = 5) -> None:
+    def __init__(self, height : int = 5, width : int = 5) -> None:
 
         if not (height >=5 and height<=10):
             raise e.HeightGridDimensionsError()
@@ -48,6 +48,9 @@ class Grid:
                 self.__grid[row].append(cell)
 
     def set_element_grid(self, row :int, col:int, type_cell : dict) -> None:
+        """
+        """
+
         if row > self.__height:
             raise e.RowPositionError()
         if col > self.__width:
