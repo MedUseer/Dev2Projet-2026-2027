@@ -31,6 +31,10 @@ def create_level(interface : GameInterface,level : Level) -> None:
     global current_level
     current_level = level
     
+
+    
+    #create of grid
+
     #create the title 
     title = str(input("Titre du niveau : "))
     
@@ -38,12 +42,11 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     current_level.title = title # update the model
     interface.window.after(0,interface.create_header,title,True,record_level) # update view
-    
-    #create of grid
+
     while True:
         try:
             dimension = input("Dimensions pour la grille (ex. 5x5) : ").lower()
-            width,height = u.parsing(dimension,"x")
+            height,width = u.parsing(dimension,"x")
             grid = Grid(int(height),int(width)) # update the model
             grid.init_grid()
             current_level.grid = grid.grid
@@ -55,8 +58,6 @@ def create_level(interface : GameInterface,level : Level) -> None:
         except HeightGridDimensionsError:
             print("Attention, le nombre de colonne doit être au minimum de 5 et au maximum de 10.")
 
-
-    interface.window.after(0,interface.create_grid_main,grid.grid)
     
     # set start_position and arrival_position in grid
     while True:
@@ -70,10 +71,12 @@ def create_level(interface : GameInterface,level : Level) -> None:
             break
         except ValueError:
             print("Veuillez entrer des nombres entiers (ex. 2,4).")
-        except RowGridDimensionsError:
-            print(f"Attention, le n° de ligne est en dehors, veuillez choisir un numéro de colonne entre 0 et {grid.height}")
-        except ColGridDimensionsError:
-            print(f"Attention, le n° de colonne est en dehors, veuillez choisir un numéro de colonne entre 0 et {grid.width}")
+        except RowPositionError:
+            print(f"Attention, le n° de ligne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid)-1} ? ") 
+        except ColPositionError:
+            print(f"Attention, le n° de colonne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid[0])-1} ? ")
+        except NotAllowedPosition:
+            print("Attention la case est déjà occupée, veuillez choisir un autre emplacement.")
 
     while True:
         try:
@@ -87,10 +90,10 @@ def create_level(interface : GameInterface,level : Level) -> None:
             print("Veuillez entrer des nombres entiers (ex. 2,4).")
         except NotAllowedPosition:
             print("Attention la case est déjà occupée, veuillez choisir un autre emplacement.")
-        except RowGridDimensionsError:
-            print(f"Attention, le n° de ligne est en dehors, veuillez choisir un numéro de colonne entre 0 et {grid.height}")
-        except ColGridDimensionsError:
-            print(f"Attention, le n° de colonne est en dehors, veuillez choisir un numéro de colonne entre 0 et {grid.width}")
+        except RowPositionError:
+            print(f"Attention, le n° de ligne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid)-1} ? ") 
+        except ColPositionError:
+            print(f"Attention, le n° de colonne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid[0])-1} ? ") 
 
     
     # choose allowed_instructions 
@@ -111,73 +114,67 @@ def create_level(interface : GameInterface,level : Level) -> None:
             print("Attention, veuillez entrer un nombre entier pas une chaîne !")
 
     # choose number of gems
-    while True:
-        try:    
-            gems_count = int(input("Nombres de gemmes à placer (ex. 3) : "))
-        
-            cell_available_count = grid.get_count_cell_available('empty')
+   
+    try:    
+        gems_count = int(input("Nombres de gemmes à placer (ex. 3) : "))
+    
+        cell_available_count = grid.get_count_cell_available('empty')
 
-            if gems_count > cell_available_count:
-                raise NotAvailableCell()
+        if gems_count > cell_available_count:
+            raise NotAvailableCell()
 
-            for g in range(1,gems_count+1):
-                while True:
-                    try:
-                        position_gem = input(f"Position pour la gemme n°{g} (ex.1,2) : ")
-                        row_gem,col_gem = u.parsing(position_gem,',')
+        for g in range(1,gems_count+1):
+            while True:
+                try:
+                    position_gem = input(f"Position pour la gemme n°{g} (ex.1,2) : ")
+                    row_gem,col_gem = u.parsing(position_gem,',')
 
-                        grid.set_element_grid(int(row_gem),int(col_gem),"gem") # update the model
-                        current_level.grid = grid.grid
-                        interface.window.after(0,interface.create_grid_main,grid.grid)
-                        break
-                    except RowGridDimensionsError:
-                        print(f"Attention, le n° de ligne est en dehors, veuillez choisir un numéro de colonne entre 0 et {grid.height}")
+                    grid.set_element_grid(int(row_gem),int(col_gem),"gem") # update the model
+                    current_level.grid = grid.grid
+                    interface.window.after(0,interface.create_grid_main,grid.grid)
+                    break
+                except NotAllowedPosition:
+                    print("Attention la case est déjà occupée, veuillez choisir un autre emplacement.")
+                except RowPositionError:
+                    print(f"Attention, le n° de ligne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid)-1} ? ") 
+                except ColPositionError:
+                    print(f"Attention, le n° de colonne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid[0])-1} ? ")
 
-                    except ColGridDimensionsError:
-                        print(f"Attention, le n° de colonne est en dehors, veuillez choisir un numéro de colonne entre 0 et {grid.width}")
+    except ValueError:
+        print("Veuillez entrer des nombres entiers (ex. 2,4).")
+    except NotAvailableCell:
+        print(f"Attention, veuillez entrer un nombre de gemme inférieur ou égal au nombre de case disponible ici {cell_available_count} case sont disponible.")
+    # choose number of walls
+    
+    try:    
+        walls_count = int(input("Nombres de murs à place (ex. 2,3) : "))
+    
+        cell_available_count = grid.get_count_cell_available('empty')
 
-                    except NotAllowedPosition:
-                        print("Attention la case est déjà occupée, veuillez choisir un autre emplacement.")
-            break
+        if walls_count > cell_available_count:
+            raise NotAvailableCell()
 
-        except ValueError:
-            print("Veuillez entrer des nombres entiers (ex. 2,4).")
-        except NotAvailableCell:
-            print(f"Attention, veuillez entrer un nombre de gemme inférieur ou égal au nombre de case disponible ici {cell_available_count} case sont disponible.")
-# choose number of walls
-    while True:
-        try:    
-            walls_count = int(input("Nombres de murs à place (ex. 2,3) : "))
-        
-            cell_available_count = grid.get_count_cell_available('empty')
+        for w in range(1,walls_count+1):
+            while True:
+                try:
+                    position_wall = input(f"Position pour le mur n°{w} (ex.1,2) : ")
+                    row_wall,col_wall = u.parsing(position_wall,',')
 
-            if walls_count > cell_available_count:
-                raise NotAvailableCell()
+                    grid.set_element_grid(int(row_wall),int(col_wall),"wall") # update the model
+                    current_level.grid = grid.grid
+                    interface.window.after(0,interface.create_grid_main,grid.grid)
+                    break
 
-            for w in range(1,walls_count+1):
-                while True:
-                    try:
-                        position_wall = input(f"Position pour le mur n°{w} (ex.1,2) : ")
-                        row_wall,col_wall = u.parsing(position_wall,',')
-
-                        grid.set_element_grid(int(row_wall),int(col_wall),"wall") # update the model
-                        current_level.grid = grid.grid
-                        interface.window.after(0,interface.create_grid_main,grid.grid)
-                        break
-                    except RowGridDimensionsError:
-                        print(f"Attention, le n° de ligne est en dehors, veuillez choisir un numéro de colonne entre 0 et {grid.height}")
-
-                    except ColGridDimensionsError:
-                        print(f"Attention, le n° de colonne est en dehors, veuillez choisir un numéro de colonne entre 0 et {grid.width}")
-
-                    except NotAllowedPosition:
-                        print("Attention la case est déjà occupée, veuillez choisir un autre emplacement.")
-            break
-
-        except ValueError:
-            print("Veuillez entrer des nombres entiers (ex. 2,4).")
-        except NotAvailableCell:
-            print(f"Attention, veuillez entrer un nombre de mur inférieur ou égal au nombre de case disponible ici {cell_available_count} case sont disponible.")
+                except NotAllowedPosition:
+                    print("Attention la case est déjà occupée, veuillez choisir un autre emplacement.")
+                except RowPositionError:
+                    print(f"Attention, le n° de ligne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid)-1} ? ") 
+                except ColPositionError:
+                    print(f"Attention, le n° de colonne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid[0])-1} ? ")
+    except ValueError:
+        print("Veuillez entrer des nombres entiers (ex. 2,4).")
+    except NotAvailableCell:
+        print(f"Attention, veuillez entrer un nombre de mur inférieur ou égal au nombre de case disponible ici {cell_available_count} case sont disponible.")
 
     current_level.grid = grid.grid # update the model
 
