@@ -183,8 +183,8 @@ class GameInterface:
         self.frame_footer.pack_propagate(False)
         self.frame_footer.config(bg="PaleGreen")
 
-        button_run_complete = tk.Button(self.frame_footer,text=self.buttons_icons['complete'], command=presenter.send_and_run)
-        button_step_by_step = tk.Button(self.frame_footer,text=self.buttons_icons['step'])
+        button_run_complete = tk.Button(self.frame_footer,text=self.buttons_icons['complete'], command= lambda: presenter.send_and_run("all"))
+        button_step_by_step = tk.Button(self.frame_footer,text=self.buttons_icons['step'], command= lambda: presenter.send_and_run("step"))
         button_run_complete.place(relx=0,rely=0.5,x=20,anchor='w')
         button_step_by_step.place(relx=0,rely=0.5,x=80,anchor='w')
 
