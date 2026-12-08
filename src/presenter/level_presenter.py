@@ -120,8 +120,11 @@ def create_level(interface : GameInterface,level : Level) -> None:
     interface.window.after(5,interface.create_start_program_footer)
 
 
-def send_and_run() -> None:
+def send_and_run(mode: str) -> None:
     program = current_interface.get_instructions()
     prog.set_instructions(program)
-    prog.run_step_by_step()
+    if(mode == "step"):
+        prog.run_step_by_step()
+    else:
+        prog.run_all()
     current_interface.create_grid_main(grid.grid)

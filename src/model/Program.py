@@ -208,7 +208,6 @@ class Program:
             return False
             
         self.__current_step += 1
-        print(self.__current_step)
         return True
     
     def run_all(self) -> bool:
