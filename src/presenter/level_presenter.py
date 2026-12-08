@@ -77,6 +77,8 @@ def create_level(interface : GameInterface,level : Level) -> None:
             print(f"Attention, le n° de colonne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid[0])-1} ? ")
         except NotAllowedPosition:
             print("Attention la case est déjà occupée, veuillez choisir un autre emplacement.")
+        except NegativeValueError:
+            print("Attention, veuillez entrer un nombre entier supérieur ou égal à 0")
 
     while True:
         try:
@@ -94,7 +96,8 @@ def create_level(interface : GameInterface,level : Level) -> None:
             print(f"Attention, le n° de ligne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid)-1} ? ") 
         except ColPositionError:
             print(f"Attention, le n° de colonne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid[0])-1} ? ") 
-
+        except NegativeValueError:
+            print("Attention, veuillez entrer un nombre entier supérieur ou égal à 0")
     
     # choose allowed_instructions 
     
@@ -139,6 +142,8 @@ def create_level(interface : GameInterface,level : Level) -> None:
                     print(f"Attention, le n° de ligne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid)-1} ? ") 
                 except ColPositionError:
                     print(f"Attention, le n° de colonne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid[0])-1} ? ")
+                except NegativeValueError:
+                    print("Attention, veuillez entrer un nombre entier supérieur ou égal à 0")
 
     except ValueError:
         print("Veuillez entrer des nombres entiers (ex. 2,4).")
@@ -147,7 +152,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
     # choose number of walls
     
     try:    
-        walls_count = int(input("Nombres de murs à place (ex. 2,3) : "))
+        walls_count = int(input("Nombres de murs à place (ex. 2): "))
     
         cell_available_count = grid.get_count_cell_available('empty')
 
@@ -171,6 +176,8 @@ def create_level(interface : GameInterface,level : Level) -> None:
                     print(f"Attention, le n° de ligne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid)-1} ? ") 
                 except ColPositionError:
                     print(f"Attention, le n° de colonne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid[0])-1} ? ")
+                except NegativeValueError:
+                    print("Attention, veuillez entrer un nombre entier supérieur ou égal à 0")
     except ValueError:
         print("Veuillez entrer des nombres entiers (ex. 2,4).")
     except NotAvailableCell:
