@@ -35,14 +35,19 @@ if __name__=="__main__":
                     with open('data/player_record.json','r') as playerFile:
                         player_datas = json.loads(playerFile.read())# convert json format to python data
                         if pseudo in player_datas:
+                            for levelObject in player_datas[pseudo]:
 
-                            player_datas[pseudo].append(levels[i])
+                                if levelObject['title'] == all_level.get(selected[0]):
+                                    break
+                                else:
+                                    player_datas[pseudo].append(levels[i])
                         else:
                             player_datas[pseudo] = [levels[i]]
 
                     with open('data/player_record.json','w') as playerFile:
+                        print(player_datas)
                         playerFile.write(json.dumps(player_datas,indent=4))
-                    all_level.selection_clear(0, tk.END)
+                    all_level.selection_clear(0, tk.END) # clear the selection
                     pp.start_game(levels[i])
                     break # because the next tour -> i = 1 and the comparaison failed (error in console !!!)
                 i+=1

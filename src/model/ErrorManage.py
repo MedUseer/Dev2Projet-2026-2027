@@ -20,3 +20,7 @@ class RowGridDimensionsError(Exception):
     pass
 class ColGridDimensionsError(Exception):
     pass
+class RowPositionError(Exception):
+    pass
+class ColPositionError(Exception):
+    pass
