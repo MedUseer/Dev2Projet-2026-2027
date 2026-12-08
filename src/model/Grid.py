@@ -56,6 +56,10 @@ class Grid:
         if col > self.__width:
             raise e.ColPositionError()
         
+        if row < 0:
+            raise NegativeValueError()
+        if col < 0:
+            raise NegativeValueError()
         if self.__grid[row][col].type_cell != "empty":
             raise e.NotAllowedPosition()
         
