@@ -2,7 +2,6 @@ import tkinter as tk
 from tkinter import font as tf
 from tkinter import ttk 
 from tkinter import PhotoImage
-from pathlib import Path
 from model.Grid import Grid 
 from model.Level import Level
 import presenter.level_presenter as presenter
@@ -19,8 +18,7 @@ class GameInterface:
         self.font_block = tf.Font(family="TimesNewRoman", size=12)   
         self.font_cell = tf.Font(family="TimesNewRoman", size=18)
 
-        img_path = Path(__file__).resolve().parent.parent / "img" / "robot_face.png"
-        self.robot_img = tk.PhotoImage(file=str(img_path)).zoom(3, 3)
+        self.robot_img = tk.PhotoImage(file="img/robot_face.png").zoom(3, 3)
 
         self.type_cells = {
             "empty": "",
