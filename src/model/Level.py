@@ -1,13 +1,20 @@
+from model import ErrorManage as e
 class Level:
     """Represent a level"""
 
-    def __init__(self) -> None:
+    def __init__(self, title : str = "", grid : list[list] = [[]], 
+    allowed_instructions : list = [], max_instructions : int = 1, 
+    reference_solution_instructions_count : int = 1) -> None:
     
-        self.__title = ""
-        self.__grid = [[]]
-        self.__allowed_instructions = []
-        self.__max_instructions = 0
-        self.__reference_solution_instructions_count = 0
+
+        if max_instructions <=0 or reference_solution_instructions_count <=0:
+            raise e.NegativeValueError()
+        
+        self.__title = title
+        self.__grid = grid
+        self.__allowed_instructions = allowed_instructions
+        self.__max_instructions = max_instructions
+        self.__reference_solution_instructions_count = reference_solution_instructions_count
         
     @property
     def title(self) -> str:
@@ -35,6 +42,8 @@ class Level:
         return self.__max_instructions
     @max_instructions.setter
     def max_instructions(self, value : int) -> None:
+        if value <=0:
+            raise e.NegativeValueError()
         self.__max_instructions = value
 
     @property
@@ -42,6 +51,8 @@ class Level:
         return self.__reference_solution_instructions_count
     @reference_solution_instructions_count.setter
     def reference_solution_instructions_count(self, value : int) -> None:
+        if value <=0:
+            raise e.NegativeValueError()
         self.__reference_solution_instructions_count = value
 
     
