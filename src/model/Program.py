@@ -1,5 +1,6 @@
 from model.Robot import Robot
 from model.Level import Level
+import model.Instructions as Instructions
 
 class Program:
     
@@ -276,13 +277,3 @@ class Program:
             self.__robot.current_position = self.__level.start_position
             self.__robot.direction = "up"
             self.__robot.reset_gems()
-
-class Instructions:
-    dico_instructions = {
-        "a": "forward",
-        "d": "turn_right", 
-        "g": "turn_left",
-        "c": "collect",
-        "r": "repeat",
-        "s": "condition"
-    }
