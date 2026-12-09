@@ -1,6 +1,8 @@
 import tkinter as tk
 from tkinter import font as tf
-from tkinter import ttk  
+from tkinter import ttk 
+from tkinter import PhotoImage
+from pathlib import Path
 from model.Grid import Grid 
 from model.Level import Level
 import presenter.level_presenter as presenter
@@ -15,11 +17,14 @@ class GameInterface:
         self.window.minsize(1100, 700)
 
         self.font_block = tf.Font(family="TimesNewRoman", size=12)   
-        self.font_cell = tf.Font(family="TimesNewRoman", size=18)    
+        self.font_cell = tf.Font(family="TimesNewRoman", size=18)
+
+        img_path = Path(__file__).resolve().parent.parent / "img" / "robot_face.png"
+        self.robot_img = tk.PhotoImage(file=str(img_path)).zoom(3, 3)
 
         self.type_cells = {
             "empty": "",
-            "robot": emoji.emojize(":robot:", language="alias"),
+            "robot": self.robot_img,
             "arrival": emoji.emojize(":checkered_flag:", language="alias"),
             "gem": emoji.emojize(":green_square:", language="alias"),
             "wall": emoji.emojize(":bricks:", language="alias")
@@ -186,13 +191,23 @@ class GameInterface:
 
         for row in range(len(grid)):
             for col in range(len(grid[row])):
-                if mode:
-                    text = self.type_cells[grid[row][col].type_cell]
-                else:
-                    text = self.type_cells[grid[row][col]]
+                val = self.type_cells[grid[row][col].type_cell] if mode else self.type_cells[grid[row][col]]
 
-                cell = tk.Label(frame_grid,text=text,width=2,height=1,relief="ridge",font=self.font_cell,bg="white") # create a cell
-                cell.grid(row=row,column=col,sticky="nsew")
+                if isinstance(val, tk.PhotoImage):
+                    cell = tk.Label(frame_grid, image=val, relief="ridge", bg="white")
+                    cell.image = val
+                else:
+                    cell = tk.Label(
+                        frame_grid,
+                        text=val,
+                        width=2,
+                        height=1,
+                        relief="ridge",
+                        font=self.font_cell,
+                        bg="white",
+                    )
+
+                cell.grid(row=row, column=col, sticky="nsew")
 
 
     def create_instructions_allowed_main(self,instructions_allowed : list[str]) -> None:
