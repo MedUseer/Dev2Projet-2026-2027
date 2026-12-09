@@ -96,7 +96,7 @@ class Program:
                 return grid[next_row][next_col].type_cell == "wall"
             
             case "gem":
-                #when robot step on gems, store the cell type with "under cell"
+                #when robot step on gems, store the cell type in "under_cell"
                 return self.__under_cell == "gem"
             
             case _ :
@@ -122,6 +122,8 @@ class Program:
                             run_ok = self.do_action(sub)
                             if not run_ok:
                                 return False
+                            if self.__under_cell == "arrival":  # stop repeat when step on arrival
+                                return True
                     return True
                             
                 #in case if-else
@@ -134,6 +136,8 @@ class Program:
                             run_ok = self.do_action(sub)
                             if not run_ok:
                                 return False
+                            if self.__under_cell == "arrival":  # stop when step on arrival
+                                return True
                     return True
                     
             #if its a normal instruction            
@@ -156,7 +160,7 @@ class Program:
                         return False
                     
                     # move forward the robot if all check passed
-                    grid[old_row][old_col].type_cell = self.__under_cell    # Restore the cell the robot is leaving (ex. uncollected "gem")
+                    grid[old_row][old_col].type_cell = self.__under_cell    # Restore the cell when the robot is leaving (ex. uncollected "gem")
                     self.__under_cell = grid[next_row][next_col].type_cell  # Save the original type of the destination cell before overwriting it
                     
                     grid[next_row][next_col].type_cell = "robot"
@@ -192,9 +196,10 @@ class Program:
             - Updates failed_step and error_message if a collision (RM-06) or going out of bounds occurs.
             - Returns True if the step succeeds, False if blocked or on failure.
         """
-        #check current step
+        #check if arrival
         if self.__under_cell == "arrival":
             return False
+        #check current step
         if self.__current_step >= len(self.__instructions):
             return False
         instruction = self.__instructions[self.__current_step]
@@ -232,6 +237,8 @@ class Program:
             step_succeeded = self.run_step_by_step()
             if not step_succeeded :
                 return False
+            if self.__under_cell == "arrival":  # stop when step on arrival
+                return True
         return True
     
     def reached(self) -> bool:
