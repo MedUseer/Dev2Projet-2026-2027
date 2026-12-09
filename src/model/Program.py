@@ -11,7 +11,7 @@ class Program:
         self.__failed_step = None
         self.__current_step = 0
         self.__error_message = ""
-        self.__under_cell = "empty"
+        self.__cell_under_robot = "empty"
         self.__pending_actions = [] # Queue of expanded actions waiting to be executed step by step
     
     #properties
@@ -98,7 +98,7 @@ class Program:
             
             case "gem":
                 #when robot step on gems, store the cell type in "under_cell"
-                return self.__under_cell == "gem"
+                return self.__cell_under_robot == "gem"
             
             case _ :
                 return False
@@ -128,8 +128,8 @@ class Program:
                         return False
                     
                     # move forward the robot if all check passed
-                    grid[old_row][old_col].type_cell = self.__under_cell    # Restore the cell when the robot is leaving (ex. uncollected "gem")
-                    self.__under_cell = grid[next_row][next_col].type_cell  # Save the original type of the destination cell before overwriting it
+                    grid[old_row][old_col].type_cell = self.__cell_under_robot    # Restore the cell when the robot is leaving (ex. uncollected "gem")
+                    self.__cell_under_robot = grid[next_row][next_col].type_cell  # Save the original type of the destination cell before overwriting it
                     
                     grid[next_row][next_col].type_cell = "robot"
                     self.__robot.move_forward()
@@ -141,8 +141,8 @@ class Program:
                     self.__robot.turn_right()
                     
                 case "collect" :
-                    if self.__robot.collect_gems(self.__under_cell):
-                        self.__under_cell = "empty" # gem disapear after collect
+                    if self.__robot.collect_gems(self.__cell_under_robot):
+                        self.__cell_under_robot = "empty" # gem disapear after collect
                     
                 case _:
                     self.__error_message = f"instructions failed : {action}"
@@ -170,7 +170,7 @@ class Program:
             raise TypeError("Robot and level not initialized.")
         
         # check if robot already on arrival
-        if self.__under_cell == "arrival":
+        if self.reached():
             return False
         
         # check current step bounds
@@ -242,7 +242,7 @@ class Program:
             return False
         
         # clear queue and stop when step on arrival
-        if self.__under_cell == "arrival":
+        if self.reached():
             self.__pending_actions.clear()
             return True
         
@@ -279,7 +279,7 @@ class Program:
             step_succeeded = self.run_step_by_step()
             if not step_succeeded :
                 return False
-            if self.__under_cell == "arrival":  # stop when step on arrival
+            if self.reached():  # stop when step on arrival
                 return True
         return True
     
@@ -302,7 +302,7 @@ class Program:
         if self.__level is None or self.__level.arrival_position is None:
             raise ValueError("No arrival point!")
         
-        return self.__robot.current_position == self.__level.arrival_position
+        return self.__cell_under_robot == "arrival"
     
     def reset(self, new_Level : Level) -> None:
         """
@@ -320,7 +320,7 @@ class Program:
         self.__current_step = 0
         self.__failed_step = None
         self.__error_message = ""
-        self.__under_cell = "empty"
+        self.__cell_under_robot = "empty"
         self.__pending_actions.clear()
         
         if self.__robot is not None:
