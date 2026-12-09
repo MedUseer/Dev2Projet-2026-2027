@@ -72,6 +72,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
             grid.set_element_grid(int(row_robot),int(col_robot),"robot") #update the model -> Grid class
             interface.window.after(0,interface.create_grid_main,grid.grid)
             current_level.grid=grid.grid
+            robot = Robot((row_robot,col_robot),"up")
             break
         except ValueError:
             print("Veuillez entrer des nombres entiers (ex. 2,4).")
@@ -206,6 +207,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
 def send_and_run(mode: str) -> None:
     program = current_interface.get_instructions()
     prog.set_instructions(program)
+    print(program)
     if(mode == "step"):
         prog.run_step_by_step()
     else:

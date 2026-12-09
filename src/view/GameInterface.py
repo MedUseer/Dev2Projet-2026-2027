@@ -228,18 +228,28 @@ class GameInterface:
 
         program = []
 
-        for bloc in zone.winfo_children():
+        for emplacement in zone.winfo_children():
+            if not getattr(emplacement, "is_zone", False):
+                continue
+
+            children = emplacement.winfo_children()
+            if not children:
+                continue  # Empty drop-zone slot
+
+            bloc = children[0]
+
             # 1. Simple instruction ('a', 'd', 'g', 'c')
             if hasattr(bloc, "selection"):
                 program.append(bloc.selection)
 
-            # 2. Repeat block ('r') -> [3, "d", "c"]
+            # 2. Repeat block ('r') -> [count, ...body]
             elif hasattr(bloc, "cpt"):
-                count = int(bloc.cpt.get())
+                raw_count = bloc.cpt.get().strip()
+                count = int(raw_count) if raw_count.isdigit() else 1
                 body = self.get_instructions(bloc.corps)
                 program.append([count, *body])
 
-            # 3. If/Else block ('s')
+            # 3. If/Else block ('s') -> [cond, if_body, else_body]
             elif hasattr(bloc, "condition"):
                 cond = bloc.condition.get()
                 if_body = self.get_instructions(bloc.corps_instructions)
