@@ -11,7 +11,8 @@ class Robot:
     def __init__(self, current_position : tuple[int, int], direction : str = "up") -> None:
         if direction not in self.DIRECTION_SYMBOLS:
             raise ValueError(f"Direction invalide : {direction}")
-        self.__current_position = current_position
+        row, col = current_position
+        self.__current_position = (int(row), int(col))
         self.__direction = direction
         self.__collected_gems = 0
     
@@ -21,7 +22,8 @@ class Robot:
         return self.__current_position
     @current_position.setter
     def current_position(self, new_position: tuple[int, int]) -> None:
-        self.__current_position = new_position
+        row, col = new_position
+        self.__current_position = (int(row), int(col))
     
     @property
     def direction(self) -> str:

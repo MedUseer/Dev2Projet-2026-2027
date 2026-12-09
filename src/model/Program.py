@@ -1,18 +1,17 @@
 from model.Robot import Robot
 from model.Level import Level
+import model.Instructions as Instructions
 
 class Program:
     
-    def __init__(self, robot : Robot, level : Level, instructions: list = None):
+    def __init__(self, robot : Robot, level : Level):
         self.__robot = robot
         self.__level = level
-        if instructions is not None:
-            self.__instructions = instructions
-        else :
-            self.__instructions = []
+        self.__instructions = []
         self.__failed_step = None
         self.__current_step = 0
         self.__error_message = ""
+        self.__under_cell = "empty"
     
     #properties
     @property
@@ -49,6 +48,41 @@ class Program:
         self.__error_message = message
     
     #methods
+
+    def set_instructions(self, game_instructions: list):
+        self.instructions.clear()
+        if len(game_instructions) == 0:
+            return False
+
+        def parse(instructions):
+            result = []
+            for instr in instructions:
+                if isinstance(instr, list):
+                    # process the list in a list
+                    result.append(parse(instr))
+                elif isinstance(instr, int):
+                    result.append(instr)
+                elif instr in Instructions.dico_instructions:
+                    result.append(Instructions.dico_instructions[instr])
+            return result
+
+        self.instructions = parse(game_instructions)
+        return True
+
+    def count_instructions(self, game_instructions: list):
+        self.count = 0
+        def parse(list_instructions):
+            for instruction in list_instructions:
+                if isinstance(instruction, list):
+                    self.count += 1
+                    parse(instruction)
+                elif instruction in Instructions.dico_instructions:
+                    self.count += 1
+        parse(game_instructions)
+        return self.count
+
+
+
     def check_condition(self, condition: str) -> bool:
         """ """
         grid = self.__level.grid
@@ -62,8 +96,8 @@ class Program:
                 return grid[next_row][next_col].type_cell == "wall"
             
             case "gem":
-                row, col = self.__robot.current_position
-                return grid[row][col].type_cell == "gem"
+                #when robot step on gems, store the cell type in "under_cell"
+                return self.__under_cell == "gem"
             
             case _ :
                 return False
@@ -88,6 +122,8 @@ class Program:
                             run_ok = self.do_action(sub)
                             if not run_ok:
                                 return False
+                            if self.__under_cell == "arrival":  # stop repeat when step on arrival
+                                return True
                     return True
                             
                 #in case if-else
@@ -100,11 +136,14 @@ class Program:
                             run_ok = self.do_action(sub)
                             if not run_ok:
                                 return False
+                            if self.__under_cell == "arrival":  # stop when step on arrival
+                                return True
                     return True
                     
             #if its a normal instruction            
             match action :
                 case "forward" :
+                    old_row, old_col = self.__robot.current_position
                     next_row, next_col = self.__robot.get_next_position()
                     grid = self.__level.grid
                     
@@ -120,7 +159,11 @@ class Program:
                         self.__failed_step = self.__current_step
                         return False
                     
-                    # move forward if all check passed
+                    # move forward the robot if all check passed
+                    grid[old_row][old_col].type_cell = self.__under_cell    # Restore the cell when the robot is leaving (ex. uncollected "gem")
+                    self.__under_cell = grid[next_row][next_col].type_cell  # Save the original type of the destination cell before overwriting it
+                    
+                    grid[next_row][next_col].type_cell = "robot"
                     self.__robot.move_forward()
                 
                 case "turn_left":
@@ -130,10 +173,8 @@ class Program:
                     self.__robot.turn_right()
                     
                 case "collect" :
-                    row, col = self.__robot.current_position
-                    cell = self.__level.grid[row][col]
-                    if self.__robot.collect_gems(cell.type_cell):
-                        cell.type_cell = "" #gem disapear after collect
+                    if self.__robot.collect_gems(self.__under_cell):
+                        self.__under_cell = "empty" #gem disapear after collect
                     
                 case _:
                     self.__error_message = f"instructions failed : {action}"
@@ -155,10 +196,12 @@ class Program:
             - Updates failed_step and error_message if a collision (RM-06) or going out of bounds occurs.
             - Returns True if the step succeeds, False if blocked or on failure.
         """
-        #check current step
-        if self.__current_step >= len(self.__instructions) :
+        #check if arrival
+        if self.__under_cell == "arrival":
             return False
-        
+        #check current step
+        if self.__current_step >= len(self.__instructions):
+            return False
         instruction = self.__instructions[self.__current_step]
         
         run_ok = self.do_action(instruction)
@@ -166,6 +209,7 @@ class Program:
             return False
             
         self.__current_step += 1
+        print(self.current_step)
         return True
     
     def run_all(self) -> bool:
@@ -194,6 +238,8 @@ class Program:
             step_succeeded = self.run_step_by_step()
             if not step_succeeded :
                 return False
+            if self.__under_cell == "arrival":  # stop when step on arrival
+                return True
         return True
     
     def reached(self) -> bool:
@@ -233,6 +279,7 @@ class Program:
         self.__current_step = 0
         self.__failed_step = None
         self.__error_message = ""
+        self.__under_cell = "empty"
         
         if self.__robot is not None:
             self.__robot.current_position = self.__level.start_position
