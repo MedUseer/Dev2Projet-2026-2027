@@ -46,5 +46,53 @@
         ],
         "max_instructions": 10,
         "reference_solution_instructions_count": 1
+    },
+    {
+        "title": "test",
+        "grid": [
+            [
+                "robot",
+                "empty",
+                "gem",
+                "wall",
+                "empty"
+            ],
+            [
+                "empty",
+                "empty",
+                "empty",
+                "empty",
+                "empty"
+            ],
+            [
+                "empty",
+                "empty",
+                "empty",
+                "empty",
+                "empty"
+            ],
+            [
+                "empty",
+                "empty",
+                "empty",
+                "empty",
+                "empty"
+            ],
+            [
+                "empty",
+                "empty",
+                "empty",
+                "empty",
+                "arrival"
+            ]
+        ],
+        "allowed_instructions": [
+            "a",
+            "d",
+            "g",
+            "r"
+        ],
+        "max_instructions": 15,
+        "reference_solution_instructions_count": 1
     }
 ]
