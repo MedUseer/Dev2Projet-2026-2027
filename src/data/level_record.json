@@ -1,1 +1,50 @@
-[]
+[
+    {
+        "title": "test",
+        "grid": [
+            [
+                "robot",
+                "empty",
+                "empty",
+                "empty",
+                "empty"
+            ],
+            [
+                "empty",
+                "empty",
+                "empty",
+                "empty",
+                "empty"
+            ],
+            [
+                "empty",
+                "empty",
+                "gem",
+                "empty",
+                "empty"
+            ],
+            [
+                "empty",
+                "empty",
+                "empty",
+                "wall",
+                "empty"
+            ],
+            [
+                "empty",
+                "empty",
+                "empty",
+                "empty",
+                "arrival"
+            ]
+        ],
+        "allowed_instructions": [
+            "a",
+            "d",
+            "g",
+            "r"
+        ],
+        "max_instructions": 10,
+        "reference_solution_instructions_count": 1
+    }
+]

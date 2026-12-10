@@ -4,7 +4,6 @@ from tkinter import ttk
 from tkinter import PhotoImage
 from model.Grid import Grid 
 from model.Level import Level
-import presenter.level_presenter as presenter
 import emoji
 class GameInterface:
     """Represent a GUI interface"""
@@ -225,13 +224,17 @@ class GameInterface:
             label.bind("<B1-Motion>", self.drag_motion)
             label.bind("<ButtonRelease-1>",self.drag_and_drop)
 
+    def send(mode:str):
+        import presenter.level_presenter as presenter
+        presenter.send_and_run(mode)
+
     def create_start_program_footer(self) -> None:
 
         self.frame_footer.pack_propagate(False)
         self.frame_footer.config(bg="PaleGreen")
 
-        button_run_complete = tk.Button(self.frame_footer,text=self.buttons_icons['complete'], command= lambda: presenter.send_and_run("all"))
-        button_step_by_step = tk.Button(self.frame_footer,text=self.buttons_icons['step'], command= lambda: presenter.send_and_run("step"))
+        button_run_complete = tk.Button(self.frame_footer,text=self.buttons_icons['complete'], command= self.send("all"))
+        button_step_by_step = tk.Button(self.frame_footer,text=self.buttons_icons['step'], command= lambda: self.send("step"))
         button_run_complete.place(relx=0,rely=0.5,x=20,anchor='w')
         button_step_by_step.place(relx=0,rely=0.5,x=80,anchor='w')
 
