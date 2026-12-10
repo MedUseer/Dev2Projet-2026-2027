@@ -96,20 +96,24 @@ class Program:
     def check_condition(self, condition: str) -> bool:
         """ """
         grid = self.__level.grid
-        
+        next_row, next_col = self.__robot.get_next_position()
+        is_out_of_the_bounds = (
+            next_row < 0
+            or next_row >= len(grid)
+            or next_col < 0
+            or next_col >= len(grid[0])
+        )
+        if is_out_of_the_bounds:
+            return False
+
         match condition:
             case "wall":
-                next_row, next_col = self.__robot.get_next_position()
-                is_out_of_the_bounds = next_row < 0 or next_row >= len(grid) or next_col < 0 or next_col >= len(grid[0])
-                if is_out_of_the_bounds:
-                    return False
                 return grid[next_row][next_col].type_cell == "wall"
-            
+
             case "gem":
-                #when robot step on gems, store the cell type in "under_cell"
-                return self.__cell_under_robot == "gem"
-            
-            case _ :
+                return grid[next_row][next_col].type_cell == "gem"
+
+            case _:
                 return False
     
     def do_action(self, action: str) -> bool : 
