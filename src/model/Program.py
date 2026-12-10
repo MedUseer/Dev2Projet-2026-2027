@@ -55,6 +55,13 @@ class Program:
         if len(game_instructions) == 0:
             return False
 
+        condition_map = {
+            "gemme": "gem",
+            "mur": "wall",
+            "gem": "gem",
+            "wall": "wall",
+        }
+        
         def parse(instructions):
             result = []
             for instr in instructions:
@@ -65,6 +72,8 @@ class Program:
                     result.append(instr)
                 elif instr in Instructions.dico_instructions:
                     result.append(Instructions.dico_instructions[instr])
+                elif instr in condition_map:
+                    result.append(condition_map[instr])
             return result
 
         self.instructions = parse(game_instructions)
@@ -171,6 +180,7 @@ class Program:
         
         # check if robot already on arrival
         if self.reached():
+            print("robot already on arrival")
             return False
         
         # check current step bounds
@@ -243,6 +253,7 @@ class Program:
         
         # clear queue and stop when step on arrival
         if self.reached():
+            print("reached !")
             self.__pending_actions.clear()
             return True
         
@@ -280,6 +291,7 @@ class Program:
             if not step_succeeded :
                 return False
             if self.reached():  # stop when step on arrival
+                print("reached !")
                 return True
         return True
     
@@ -295,11 +307,11 @@ class Program:
             - Returns True if the coordinates match exactly, False otherwise.
             Excptions:
                 - Raises TypeError if robot or robot.current_position is not defined (None).
-                - Raises ValueError if level has no arrival_position configured (None).
+                - Raises ValueError if level is not initialized (None).
         """
         if self.__robot is None or self.__robot.current_position is None:
             raise TypeError("The robot's position is undefined.")
-        if self.__level is None or self.__level.arrival_position is None:
+        if self.__level is None : 
             raise ValueError("No arrival point!")
         
         return self.__cell_under_robot == "arrival"
