@@ -7,5 +7,5 @@ dico_instructions = {
     "s": "condition"
 }
 class Instructions:
-    def __init__(self, instructions:dict):
+    def __init__(self, instructions:dict) -> None:
         allowed_instructions = instructions
