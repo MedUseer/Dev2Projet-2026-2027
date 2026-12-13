@@ -162,9 +162,15 @@ class Program:
                 
                 case "turn_left":
                     self.__robot.turn_left()
+                    row, col = self.__robot.current_position
+                    self.__level.grid[row][col].type_cell = self.__robot.direction
+                    print(self.__robot.direction)
                     
                 case "turn_right":
                     self.__robot.turn_right()
+                    row, col = self.__robot.current_position
+                    self.__level.grid[row][col].type_cell = self.__robot.direction
+                    print(self.__robot.direction)
                     
                 case "collect" :
                     if self.__robot.collect_gems(self.__cell_under_robot):
@@ -271,7 +277,7 @@ class Program:
         # clear queue and stop when step on arrival
         if self.reached():
             print("reached !")
-            self.__pending_actions.clear()
+            self.reset()
             return True
         
         # 4. current_step +1 only after all actions in the current block have finished

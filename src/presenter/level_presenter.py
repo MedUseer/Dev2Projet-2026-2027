@@ -69,7 +69,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
             start_position = input("Position de départ du robot (ex. 2,2) : ")
             row_robot,col_robot = u.parsing(start_position,",")
 
-            grid.set_element_grid(int(row_robot),int(col_robot),"robot") #update the model -> Grid class
+            grid.set_element_grid(int(row_robot),int(col_robot),"up") #update the model -> Grid class
             interface.window.after(0,interface.create_grid_main,grid.grid)
             current_level.grid=grid.grid
             robot = Robot((row_robot,col_robot),"up")
