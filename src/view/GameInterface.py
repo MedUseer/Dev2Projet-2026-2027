@@ -5,6 +5,7 @@ from tkinter import ttk
 from tkinter import PhotoImage
 from model.Grid import Grid 
 from model.Level import Level
+from tkinter import messagebox
 import os
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -17,12 +18,17 @@ class GameInterface:
 
     def __init__(self) -> None:
 
-        self.window = tk.Tk()
+        if tk._default_root is None:   # lancé seul (création de niveau) : fenêtre principale
+            self.window = tk.Tk()
+        else:                          # lancé depuis le launcher : fenêtre secondaire
+            self.window = tk.Toplevel()
+        self.run_callback = None       # fonction appelée par les boutons (mode joueur)
+
         self.window.geometry("1400x850")   
         self.window.minsize(1100, 700)
 
-        self.font_block = tf.Font(family="TimesNewRoman", size=12)   
-        self.font_cell = tf.Font(family="TimesNewRoman", size=18)    
+        self.font_block = tf.Font(root=self.window, family="TimesNewRoman", size=12)   
+        self.font_cell = tf.Font(root=self.window, family="TimesNewRoman", size=18)    
 
         self.type_cells = {
             "empty":   "",
@@ -74,7 +80,7 @@ class GameInterface:
         """Load an image and resize it to a cell."""
         path = os.path.join(IMG_DIR, name)
         img = Image.open(path).resize((CELL_SIZE, CELL_SIZE))
-        return ImageTk.PhotoImage(img)
+        return ImageTk.PhotoImage(img, master=self.window)
 
     def drag_start(self, event):
         self.label_follow_mouse = tk.Label(self.window, text=event.widget["text"], bg="green", pady=4, font=self.font_block) # copy label
@@ -173,8 +179,8 @@ class GameInterface:
 
 
     def create_header(self,title : str,mode : bool, record_level : str|None = None) -> None:
-        title_font = tf.Font(family="TimesNewRoman",size=20)
-        text_font = tf.Font(family="TimesNewRoman",size=12)
+        title_font = tf.Font(root=self.window, family="TimesNewRoman",size=20)
+        text_font = tf.Font(root=self.window, family="TimesNewRoman",size=12)
         self.frame_header.pack_propagate(False)
         self.frame_header.config(bg="PaleGreen2")
         if mode:
@@ -236,8 +242,11 @@ class GameInterface:
             label.bind("<ButtonRelease-1>",self.drag_and_drop)
 
     def send(self, mode:str):
-        import presenter.level_presenter as presenter
-        presenter.send_and_run(mode)
+        if self.run_callback is not None:          # mode player
+            self.run_callback(mode)
+        else:                                      # mode level create
+            import presenter.level_presenter as presenter
+            presenter.send_and_run(mode)
 
     def create_start_program_footer(self) -> None:
 
