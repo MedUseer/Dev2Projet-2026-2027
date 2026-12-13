@@ -18,11 +18,12 @@ class GameInterface:
 
     def __init__(self) -> None:
 
-        if tk._default_root is None:   # lancé seul (création de niveau) : fenêtre principale
+        if tk._default_root is None:  
             self.window = tk.Tk()
-        else:                          # lancé depuis le launcher : fenêtre secondaire
+        else:                          
+            
             self.window = tk.Toplevel()
-        self.run_callback = None       # fonction appelée par les boutons (mode joueur)
+        self.run_callback = None       
 
         self.window.geometry("1400x850")   
         self.window.minsize(1100, 700)
