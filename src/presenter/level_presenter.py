@@ -2,10 +2,13 @@ from model.Level import Level
 from model.Grid import Grid
 from model.ErrorManage import *
 from view.GameInterface import GameInterface
+from model.Program import Program
+from model.Robot import Robot
 import utils as u
 import json
 import time as t
 
+robot = None
 
 def record_level() -> None:
     print("\nenregistrement en cours ...")
@@ -28,13 +31,9 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     """ """
     
-    global current_level
+    global current_level, current_interface, robot, grid, prog
     current_level = level
     
-
-    
-    #create of grid
-
     #create the title 
     title = str(input("Titre du niveau : "))
     
@@ -65,39 +64,18 @@ def create_level(interface : GameInterface,level : Level) -> None:
             start_position = input("Position de départ du robot (ex. 2,2) : ")
             row_robot,col_robot = u.parsing(start_position,",")
 
-            grid.set_element_grid(int(row_robot),int(col_robot),"robot") #update the model -> Grid class
-            interface.window.after(0,interface.create_grid_main,grid.grid)
-            current_level.grid=grid.grid
-            break
-        except ValueError:
-            print("Veuillez entrer des nombres entiers (ex. 2,4).")
-        except RowPositionError:
-            print(f"Attention, le n° de ligne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid)-1} ? ") 
-        except ColPositionError:
-            print(f"Attention, le n° de colonne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid[0])-1} ? ")
-        except NotAllowedPosition:
-            print("Attention la case est déjà occupée, veuillez choisir un autre emplacement.")
-        except NegativeValueError:
-            print("Attention, veuillez entrer un nombre entier supérieur ou égal à 0")
+    grid.grid[row_robot][col_robot].type_cell = "robot" #update the model -> Grid class
+    interface.window.after(0,interface.create_grid_main,grid.grid)
+    current_level.grid=grid.grid
 
-    while True:
-        try:
-            arrival_position = input("Position d'arriver du robot (ex. 0,0) : ")
-            row_robot_arrival,col_robot_arrival = u.parsing(arrival_position,",")
-            grid.set_element_grid(int(row_robot_arrival),int(col_robot_arrival),"arrival")
-            current_level.grid = grid.grid
-            interface.window.after(0,interface.create_grid_main,grid.grid,True)
-            break
-        except ValueError:
-            print("Veuillez entrer des nombres entiers (ex. 2,4).")
-        except NotAllowedPosition:
-            print("Attention la case est déjà occupée, veuillez choisir un autre emplacement.")
-        except RowPositionError:
-            print(f"Attention, le n° de ligne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid)-1} ? ") 
-        except ColPositionError:
-            print(f"Attention, le n° de colonne est en dehors, voulez-vous peut être mettre cet valeur {len(current_level.grid[0])-1} ? ") 
-        except NegativeValueError:
-            print("Attention, veuillez entrer un nombre entier supérieur ou égal à 0")
+
+    arrival_position = input("Position d'arriver du robot (ex. 0,0) : ")
+    #error manage missed
+    row_robot_arrival,col_robot_arrival = u.parsing(arrival_position,",")
+
+    grid.grid[row_robot_arrival][col_robot_arrival].type_cell = "arrival"
+    current_level.grid = grid.grid
+    interface.window.after(0,interface.create_grid_main,grid.grid)
     
     # choose allowed_instructions 
     
@@ -185,6 +163,11 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     current_level.grid = grid.grid # update the model
 
+    prog = Program(robot, level)
+
+    def get_robot() -> object:
+        return robot
+
     print("Test du niveau")
     
     # code test level 
@@ -192,4 +175,13 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     # create the footer with 2 buttons -> 'complete' and 'step_by_step'
     interface.window.after(5,interface.create_start_program_footer)
-    
+
+
+def send_and_run(mode: str) -> None:
+    program = current_interface.get_instructions()
+    prog.set_instructions(program)
+    if(mode == "step"):
+        prog.run_step_by_step()
+    else:
+        prog.run_all()
+    current_interface.create_grid_main(grid.grid)

@@ -12,3 +12,6 @@ if __name__ =="__main__":
     u.create_thread(p.create_level,interface,level)
 
     interface.window.mainloop() # start the window
+
+def get_level(self) -> Level:
+    return level
