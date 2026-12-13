@@ -4,38 +4,51 @@ from model.ErrorManage import *
 from view.GameInterface import GameInterface
 from model.Program import Program
 from model.Robot import Robot
+from presenter.player_presenter import build_level   # reset level
 import utils as u
 import json
-import time as t
 
 robot = None
+initial_grid = None      
+finished = False         
+reference_count = None   
 
 def record_level() -> None:
+    if initial_grid is None:
+        print("Le niveau n'est pas encore terminé, impossible de l'enregistrer.")
+        return
+    if reference_count is None:
+        print("Réussis ton niveau au moins une fois avant de l'enregistrer (ça définit les étoiles).")
+        return
+
     print("\nenregistrement en cours ...")
-    t.sleep(5)
     with open('data/level_record.json','r') as jsonFile: # reading in json file
         data_level = json.loads(jsonFile.read())
 
-        for w in range(len(current_level.grid)): # serialiser the objet Cell
-            for h in range(len(current_level.grid[w])):
-                current_level.grid[w][h] = current_level.grid[w][h].type_cell
-        
+    if any(level['title'] == current_level.title for level in data_level):
+        print("Un niveau avec ce titre existe déjà, impossible d'enregistrer.")
+        return
+
+    live_grid = current_level.grid
+    current_level.grid = [row[:] for row in initial_grid]   
+    try:
         #formatage name mangling -> name normal
         data_level.append(u.construct_dico(current_level.__dict__))
-        
-        with open('data/level_record.json','w') as jsonFile: # wirting in json file
-            jsonFile.write(json.dumps(data_level,indent=4))
-            print("enregistrement réussi !!!")
+    finally:
+        current_level.grid = live_grid                       
+
+    with open('data/level_record.json','w') as jsonFile: # wirting in json file
+        jsonFile.write(json.dumps(data_level,indent=4))
+    print("enregistrement réussi !!!")
 
 def create_level(interface : GameInterface,level : Level) -> None:
 
     """ """
     
-    global current_level, current_interface, robot, grid, prog
+    global current_level, current_interface, robot, grid, prog, initial_grid, finished, reference_count
     current_level = level
     current_interface = interface
-    
-
+    reference_count = None
     
     #create of grid
 
@@ -69,7 +82,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
             start_position = input("Position de départ du robot (ex. 2,2) : ")
             row_robot,col_robot = u.parsing(start_position,",")
 
-            grid.set_element_grid(int(row_robot),int(col_robot),"robot") #update the model -> Grid class
+            grid.set_element_grid(int(row_robot),int(col_robot),"up") #update the model -> Grid class
             interface.window.after(0,interface.create_grid_main,grid.grid)
             current_level.grid=grid.grid
             robot = Robot((row_robot,col_robot),"up")
@@ -190,6 +203,9 @@ def create_level(interface : GameInterface,level : Level) -> None:
 
     current_level.grid = grid.grid # update the model
 
+    initial_grid = [[cell.type_cell for cell in row] for row in grid.grid]
+    finished = False
+
     prog = Program(robot, level)
 
     def get_robot() -> object:
@@ -204,12 +220,58 @@ def create_level(interface : GameInterface,level : Level) -> None:
     interface.window.after(5,interface.create_start_program_footer)
 
 
+def restart_level() -> None:
+    """Put the level back to its initial state (to test it again)."""
+    global grid, finished
+    level_data = {
+        'title': current_level.title,
+        'grid': initial_grid,
+        'allowed_instructions': current_level.allowed_instructions,
+        'max_instructions': current_level.max_instructions,
+        'reference_solution_instructions_count': 1,
+    }
+    new_level, grid = build_level(level_data)
+    prog.reset(new_level)
+    finished = False
+    current_interface.create_grid_main(grid.grid)
+
+
 def send_and_run(mode: str) -> None:
+    global finished, reference_count
+    if finished:                       
+        restart_level()
+
     program = current_interface.get_instructions()
+    if not program:
+        return
+
+    nb_instructions = prog.count_instructions(program)
+    if nb_instructions > current_level.max_instructions:
+        current_interface.show_too_many_instructions(current_level.max_instructions)
+        return
+
     prog.set_instructions(program)
     print(program)
-    if(mode == "step"):
+    if mode == "step":
         prog.run_step_by_step()
     else:
         prog.run_all()
     current_interface.create_grid_main(grid.grid)
+    current_interface.window.update()  
+
+    if prog.reached():
+        finished = True
+        # the shortest successful test becomes the reference of the level (3 stars)
+        if reference_count is None or nb_instructions < reference_count:
+            reference_count = nb_instructions
+            current_level.reference_solution_instructions_count = reference_count
+        current_interface.show_level_complete()
+    elif prog.failed_step is not None:
+        finished = True
+        if prog.error_message == "Hit a wall !":
+            current_interface.show_wall_hit()
+        elif prog.error_message == "Out of the bounds !":
+            current_interface.show_out_of_bounds()
+    elif prog.current_step >= len(prog.instructions):   
+        finished = True
+        current_interface.show_not_arrived()
