@@ -13,6 +13,19 @@ class Program:
         self.__error_message = ""
         self.__cell_under_robot = "empty"
         self.__pending_actions = [] # Queue of expanded actions waiting to be executed step by step
+        
+        # init for reset
+        self.__start_position = robot.current_position if robot is not None else None
+        self.__start_direction = robot.direction if robot is not None else "up"
+        self.__initial_grid = []    # snapshot of grid
+        if level is not None and level.grid:
+            for row in level.grid:
+                new_row = []
+
+                for cell in row:
+                    new_row.append(cell.type_cell)
+
+                self.__initial_grid.append(new_row)
     
     #properties
     @property
@@ -251,8 +264,8 @@ class Program:
         action = self.__pending_actions.pop(0)
         run_ok = self.do_action(action)
         if not run_ok:
-            # clear queue when hit a woll or out of the bounds
-            self.__pending_actions.clear()
+            # reset robot position, grid and current_step after error is printed
+            self.reset()
             return False
         
         # clear queue and stop when step on arrival
@@ -320,26 +333,30 @@ class Program:
         
         return self.__cell_under_robot == "arrival"
     
-    def reset(self, new_Level : Level) -> None:
+    def reset(self) -> None:
         """
-        Reset the level, robot position/state, and execution progress while keeping instructions.
+        Reset the level grid, robot state, and execution progress while keeping instructions.
         
         PRE:
-            - new_Level is a re-loaded/initialized Level instance with a valid start_position.
+            -
         POST:
-            - Replaces self.__level with new_Level.
-            - Resets execution state: current_step = 0, failed_step = None, error_message = "".
-            - If self.__robot is not None, resets its position to start_position, direction to "up", and collected_gems to 0.
-            - Preserves self.__instructions unchanged so the player can edit and re-run the program.
+            - 
         """
-        self.__level = new_Level
+        # reset grid
+        if self.__level is not None and self.__initial_grid:
+            for r in range(len(self.__initial_grid)):
+                for c in range(len(self.__initial_grid[r])):
+                    self.__level.grid[r][c].type_cell = self.__initial_grid[r][c]
+                  
         self.__current_step = 0
         self.__failed_step = None
         self.__error_message = ""
         self.__cell_under_robot = "empty"
         self.__pending_actions.clear()
         
+        # reset robot status (position, direction and collected_gems)
         if self.__robot is not None:
-            self.__robot.current_position = self.__level.start_position
+            if self.__start_position is not None:
+                self.__robot.current_position = self.__start_position
             self.__robot.direction = "up"
             self.__robot.reset_gems()
