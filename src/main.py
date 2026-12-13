@@ -13,5 +13,3 @@ if __name__ =="__main__":
 
     interface.window.mainloop() # start the window
 
-def get_level(self) -> Level:
-    return level
