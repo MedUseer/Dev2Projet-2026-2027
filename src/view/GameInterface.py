@@ -1,9 +1,9 @@
 import tkinter as tk
 from tkinter import font as tf
-from tkinter import ttk  
+from tkinter import ttk 
+from tkinter import PhotoImage
 from model.Grid import Grid 
 from model.Level import Level
-import presenter.level_presenter as presenter
 import emoji
 class GameInterface:
     """Represent a GUI interface"""
@@ -15,11 +15,13 @@ class GameInterface:
         self.window.minsize(1100, 700)
 
         self.font_block = tf.Font(family="TimesNewRoman", size=12)   
-        self.font_cell = tf.Font(family="TimesNewRoman", size=18)    
+        self.font_cell = tf.Font(family="TimesNewRoman", size=18)
+
+        self.robot_img = tk.PhotoImage(file="img/robot_face.png").zoom(3, 3)
 
         self.type_cells = {
             "empty": "",
-            "robot": emoji.emojize(":robot:", language="alias"),
+            "robot": self.robot_img,
             "arrival": emoji.emojize(":checkered_flag:", language="alias"),
             "gem": emoji.emojize(":green_square:", language="alias"),
             "wall": emoji.emojize(":bricks:", language="alias")
@@ -186,13 +188,23 @@ class GameInterface:
 
         for row in range(len(grid)):
             for col in range(len(grid[row])):
-                if mode:
-                    text = self.type_cells[grid[row][col].type_cell]
-                else:
-                    text = self.type_cells[grid[row][col]]
+                val = self.type_cells[grid[row][col].type_cell] if mode else self.type_cells[grid[row][col]]
 
-                cell = tk.Label(frame_grid,text=text,width=2,height=1,relief="ridge",font=self.font_cell,bg="white") # create a cell
-                cell.grid(row=row,column=col,sticky="nsew")
+                if isinstance(val, tk.PhotoImage):
+                    cell = tk.Label(frame_grid, image=val, relief="ridge", bg="white")
+                    cell.image = val
+                else:
+                    cell = tk.Label(
+                        frame_grid,
+                        text=val,
+                        width=2,
+                        height=1,
+                        relief="ridge",
+                        font=self.font_cell,
+                        bg="white",
+                    )
+
+                cell.grid(row=row, column=col, sticky="nsew")
 
 
     def create_instructions_allowed_main(self,instructions_allowed : list[str]) -> None:
@@ -212,18 +224,19 @@ class GameInterface:
             label.bind("<B1-Motion>", self.drag_motion)
             label.bind("<ButtonRelease-1>",self.drag_and_drop)
 
+    def send(self, mode:str):
+        import presenter.level_presenter as presenter
+        presenter.send_and_run(mode)
+
     def create_start_program_footer(self) -> None:
 
         self.frame_footer.pack_propagate(False)
         self.frame_footer.config(bg="PaleGreen")
 
-        button_run_complete = tk.Button(self.frame_footer,text=self.buttons_icons['complete'], command= lambda: presenter.send_and_run("all"))
-        button_step_by_step = tk.Button(self.frame_footer,text=self.buttons_icons['step'], command= lambda: presenter.send_and_run("step"))
+        button_run_complete = tk.Button(self.frame_footer,text=self.buttons_icons['complete'], command= lambda: self.send("all"))
+        button_step_by_step = tk.Button(self.frame_footer,text=self.buttons_icons['step'], command= lambda: self.send("step"))
         button_run_complete.place(relx=0,rely=0.5,x=20,anchor='w')
         button_step_by_step.place(relx=0,rely=0.5,x=80,anchor='w')
-
-        #positionning
-        self.frame_footer.pack()
 
     def get_instructions(self, zone=None) -> list:
         if zone is None:
@@ -231,18 +244,28 @@ class GameInterface:
 
         program = []
 
-        for bloc in zone.winfo_children():
+        for emplacement in zone.winfo_children():
+            if not getattr(emplacement, "is_zone", False):
+                continue
+
+            children = emplacement.winfo_children()
+            if not children:
+                continue  # Empty drop-zone slot
+
+            bloc = children[0]
+
             # 1. Simple instruction ('a', 'd', 'g', 'c')
             if hasattr(bloc, "selection"):
                 program.append(bloc.selection)
 
-            # 2. Repeat block ('r') -> [3, "d", "c"]
+            # 2. Repeat block ('r') -> [count, ...body]
             elif hasattr(bloc, "cpt"):
-                count = int(bloc.cpt.get())
+                raw_count = bloc.cpt.get().strip()
+                count = int(raw_count) if raw_count.isdigit() else 1
                 body = self.get_instructions(bloc.corps)
                 program.append([count, *body])
 
-            # 3. If/Else block ('s')
+            # 3. If/Else block ('s') -> [cond, if_body, else_body]
             elif hasattr(bloc, "condition"):
                 cond = bloc.condition.get()
                 if_body = self.get_instructions(bloc.corps_instructions)
