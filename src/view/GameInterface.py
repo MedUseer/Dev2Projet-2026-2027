@@ -1,9 +1,16 @@
 import tkinter as tk
 from tkinter import font as tf
+from PIL import Image, ImageTk   # pip install pillow
 from tkinter import ttk 
 from tkinter import PhotoImage
 from model.Grid import Grid 
 from model.Level import Level
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+IMG_DIR = os.path.normpath(os.path.join(BASE_DIR, "..", "img"))
+CELL_SIZE = 40   
+
 import emoji
 class GameInterface:
     """Represent a GUI interface"""
@@ -18,11 +25,14 @@ class GameInterface:
         self.font_cell = tf.Font(family="TimesNewRoman", size=18)    
 
         self.type_cells = {
-            "empty": "",
-            "robot": self.robot_img,
+            "empty":   "",
+            "up":      self.load_img("robot_back.png"),
+            "down":    self.load_img("robot_face.png"),
+            "right":   self.load_img("robot_right.png"),
+            "left":    self.load_img("robot_left.png"),
             "arrival": emoji.emojize(":checkered_flag:", language="alias"),
-            "gem": emoji.emojize(":green_square:", language="alias"),
-            "wall": emoji.emojize(":bricks:", language="alias")
+            "gem":     emoji.emojize(":green_square:", language="alias"),
+            "wall":    emoji.emojize(":bricks:", language="alias"),
         }
 
         self.instructions_match = {
@@ -60,6 +70,11 @@ class GameInterface:
         self.frame_instructions = tk.Frame(self.frame_main,relief='ridge',borderwidth=6)
         self.label_follow_mouse = None  # the label follow mouse
 
+    def load_img(self, name: str) -> ImageTk.PhotoImage:
+        """Load an image and resize it to a cell."""
+        path = os.path.join(IMG_DIR, name)
+        img = Image.open(path).resize((CELL_SIZE, CELL_SIZE))
+        return ImageTk.PhotoImage(img)
 
     def drag_start(self, event):
         self.label_follow_mouse = tk.Label(self.window, text=event.widget["text"], bg="green", pady=4, font=self.font_block) # copy label
@@ -173,10 +188,11 @@ class GameInterface:
         title.place(relx=0.5,rely=0.5,anchor="center")
         instructions_count.place(relx=1,rely=1,anchor="se")
 
-    def create_grid_main(self,grid : Grid,mode : bool = True) -> None:
+    def create_grid_main(self, grid: Grid, mode: bool = True) -> None:
 
         self.frame_main.config(bg="MediumAquaMarine")
-        frame_grid = tk.Frame(self.frame_main,relief="ridge",borderwidth=6,bg="MediumSeaGreen") # create frame for the grid
+        frame_grid = tk.Frame(self.frame_main, relief="ridge", borderwidth=6,
+                              bg="MediumSeaGreen")
         frame_grid.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
 
         for row in range(len(grid)):
@@ -187,13 +203,20 @@ class GameInterface:
         for row in range(len(grid)):
             for col in range(len(grid[row])):
                 if mode:
-                    text = self.type_cells[grid[row][col].type_cell]
+                    value = self.type_cells[grid[row][col].type_cell]
                 else:
-                    text = self.type_cells[grid[row][col]]
+                    value = self.type_cells[grid[row][col]]
 
-                cell = tk.Label(frame_grid,text=text,width=2,height=1,relief="ridge",font=self.font_cell,bg="white") # create a cell
-                cell.grid(row=row,column=col,sticky="nsew")
+                cell = tk.Label(frame_grid, relief="ridge",
+                                font=self.font_cell, bg="white")
 
+                if isinstance(value, ImageTk.PhotoImage):
+                    cell.config(image=value)          # image of robot
+                else:
+                    cell.config(text=value, width=2, height=1)   # emoji or empty
+
+
+                cell.grid(row=row, column=col, sticky="nsew")
 
     def create_instructions_allowed_main(self,instructions_allowed : list[str]) -> None:
         self.frame_instructions.pack_propagate(False)

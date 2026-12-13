@@ -2,7 +2,8 @@ from model import ErrorManage as e
 class Level:
     """Represent a level"""
 
-    def __init__(self, title : str = "", grid : list[list] = [[]], 
+    def __init__(self, title : str = "", grid : list[list] = [[]], start_position : tuple = (),
+    arrival_position : tuple = (),
     allowed_instructions : list = [], max_instructions : int = 1, 
     reference_solution_instructions_count : int = 1) -> None:
     
@@ -12,6 +13,8 @@ class Level:
         
         self.__title = title
         self.__grid = grid
+        self.__start_position = start_position
+        self.__arrival_position = arrival_position
         self.__allowed_instructions = allowed_instructions
         self.__max_instructions = max_instructions
         self.__reference_solution_instructions_count = reference_solution_instructions_count
@@ -29,6 +32,19 @@ class Level:
     @grid.setter
     def grid(self, value : list[list]) -> None:
         self.__grid = value
+    @property
+    def start_position(self) -> tuple:
+        return self.__start_position
+    @start_position.setter
+    def start_position(self, value : tuple) -> None:
+        self.__start_position = value
+
+    @property
+    def arrival_position(self) -> tuple:
+        return self.__arrival_position
+    @arrival_position.setter
+    def arrival_position(self, value : tuple) -> None:
+        self.__arrival_position = value
 
     @property
     def allowed_instructions(self) -> list[list]:
