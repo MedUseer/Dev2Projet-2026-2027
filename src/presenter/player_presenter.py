@@ -39,15 +39,61 @@ def build_level(level_data: dict):
     level.arrival_position = arrival_position
     return level, grid
     
-def start_game(level : dict):
-    print("level selected : ",level)
-    # init game
+def start_game(level_data: dict, pseudo: str) -> None:
+    print("level selected : ", level_data)
 
     interface = GameInterface()
-    interface.window
-    interface.create_header(level['title'],False) # init header
-    interface.create_grid_main(level['grid'],False)  # init grid
-    interface.create_instructions_allowed_main(level['allowed_instructions']) # init instruction allowed
-    interface.create_start_program_footer() # init footer
-    interface.window.mainloop()
-    
+    level, grid = build_level(level_data)
+    robot = Robot(level.start_position, "up")
+    prog = Program(robot, level)
+    finished = False        # True when the current attempt is over (arrival or failure)
+
+    def send_and_run(mode: str) -> None:
+        nonlocal level, grid, finished
+
+        if finished:            # previous attempt is over -> fresh level, same instructions
+            level, grid = build_level(level_data)
+            prog.reset(level)
+            interface.create_grid_main(grid.grid)
+            finished = False
+
+        program = interface.get_instructions()
+        if not program:
+            return
+
+        nb_instructions = prog.count_instructions(program)
+        if nb_instructions > level.max_instructions:     # too many instructions: not run
+            interface.show_too_many_instructions(level.max_instructions)
+            return
+
+        prog.set_instructions(program)
+        print(program)
+        if mode == "step":
+            prog.run_step_by_step()
+        else:
+            prog.run_all()
+        interface.create_grid_main(grid.grid)
+        interface.window.update()          # draw the grid before the message
+
+        if prog.reached():
+            finished = True
+            result = LevelResult(level_data['title'], True, nb_instructions)
+            stars = result.calculate_stars(level)        # 3, 2 or 1 star
+            save_result(pseudo, result)
+            interface.show_level_complete(stars)
+        elif prog.failed_step is not None:
+            finished = True
+            if prog.error_message == "Hit a wall !":
+                interface.show_wall_hit()
+            elif prog.error_message == "Out of the bounds !":
+                interface.show_out_of_bounds()
+        elif prog.current_step >= len(prog.instructions):   # program finished without arrival
+            finished = True
+            interface.show_not_arrived()
+
+    interface.run_callback = send_and_run      # the buttons of the footer will call it
+
+    interface.create_header(level_data['title'], False)
+    interface.create_grid_main(grid.grid)
+    interface.create_instructions_allowed_main(level_data['allowed_instructions'])
+    interface.create_start_program_footer()
