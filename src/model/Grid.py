@@ -49,9 +49,6 @@ class Grid:
 
     def set_element_grid(self, row :int, col:int, type_cell : dict) -> None:
         """
-        
-        PRE:
-        POST:
         """
 
         if row > self.__height:

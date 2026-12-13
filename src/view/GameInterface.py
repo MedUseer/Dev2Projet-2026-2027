@@ -15,9 +15,7 @@ class GameInterface:
         self.window.minsize(1100, 700)
 
         self.font_block = tf.Font(family="TimesNewRoman", size=12)   
-        self.font_cell = tf.Font(family="TimesNewRoman", size=18)
-
-        self.robot_img = tk.PhotoImage(file="img/robot_face.png").zoom(3, 3)
+        self.font_cell = tf.Font(family="TimesNewRoman", size=18)    
 
         self.type_cells = {
             "empty": "",
@@ -188,23 +186,13 @@ class GameInterface:
 
         for row in range(len(grid)):
             for col in range(len(grid[row])):
-                val = self.type_cells[grid[row][col].type_cell] if mode else self.type_cells[grid[row][col]]
-
-                if isinstance(val, tk.PhotoImage):
-                    cell = tk.Label(frame_grid, image=val, relief="ridge", bg="white")
-                    cell.image = val
+                if mode:
+                    text = self.type_cells[grid[row][col].type_cell]
                 else:
-                    cell = tk.Label(
-                        frame_grid,
-                        text=val,
-                        width=2,
-                        height=1,
-                        relief="ridge",
-                        font=self.font_cell,
-                        bg="white",
-                    )
+                    text = self.type_cells[grid[row][col]]
 
-                cell.grid(row=row, column=col, sticky="nsew")
+                cell = tk.Label(frame_grid,text=text,width=2,height=1,relief="ridge",font=self.font_cell,bg="white") # create a cell
+                cell.grid(row=row,column=col,sticky="nsew")
 
 
     def create_instructions_allowed_main(self,instructions_allowed : list[str]) -> None:
