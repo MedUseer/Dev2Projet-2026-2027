@@ -143,8 +143,8 @@ class Program:
                     # move forward the robot if all check passed
                     grid[old_row][old_col].type_cell = self.__cell_under_robot    # Restore the cell when the robot is leaving (ex. uncollected "gem")
                     self.__cell_under_robot = grid[next_row][next_col].type_cell  # Save the original type of the destination cell before overwriting it
-                    
-                    grid[next_row][next_col].type_cell = "robot"
+                    print(self.__robot.direction)
+                    grid[next_row][next_col].type_cell = self.__robot.direction
                     self.__robot.move_forward()
                 
                 case "turn_left":
