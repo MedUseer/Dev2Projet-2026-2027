@@ -294,3 +294,25 @@ class GameInterface:
                 program.append([cond, if_body, else_body])
 
         return program
+    def show_level_complete(self, stars: int | None = None) -> None:
+            """Show a message when the level is completed (with the stars if given)."""
+            message = "Bravo ! Tu as complété le niveau"
+            if stars is not None:
+                message += "\n\n" + ":star:" * stars + "☆" * (3 - stars)
+            messagebox.showinfo("Niveau terminé", message, parent=self.window)
+
+    def show_wall_hit(self, message : str = "Tu as tapé un mur !") -> None:
+            """Show a message when the robot hits a wall."""
+            messagebox.showwarning("Aïe !", f"{message}", parent=self.window)
+
+    def show_out_of_bounds(self) -> None:
+            """Show a message when the robot goes out of the grid."""
+            messagebox.showwarning("Aïe !", "Tu es sorti de la grille !", parent=self.window)
+
+    def show_not_arrived(self) -> None:
+            """Show a message when the program is finished but the robot is not on the arrival."""
+            messagebox.showinfo("Pas encore !", "Ton programme est fini mais le robot n'est pas arrivé. Réessaie !", parent=self.window)
+
+    def show_too_many_instructions(self, maximum: int) -> None:
+            """Show a message when the program uses more instructions than allowed."""
+            messagebox.showwarning("Trop d'instructions", f"Ton programme dépasse la limite de {maximum} instructions.", parent=self.window)
