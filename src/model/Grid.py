@@ -1,81 +1,72 @@
-from model import Cell as c # import Cell module 
-from model import ErrorManage as e
-class Grid:
-    """Represent a grid"""
-    def __init__(self, height : int = 5, width : int = 5) -> None:
 
-        if not (height >=5 and height<=10):
+from model import Cell as c
+from model import ErrorManage as e
+
+
+class Grid:
+    """Represent the game grid."""
+
+    def __init__(self, height: int = 5, width: int = 5) -> None:
+        if not (5 <= height <= 10):
             raise e.HeightGridDimensionsError()
-        if not(width >=5 and width<=10):
+
+        if not (5 <= width <= 10):
             raise e.WidthGridDimensionsError()
 
         self.__height = height
         self.__width = width
         self.__grid = []
-    
+
     @property
     def height(self) -> int:
-        """
-            PRE:
-            POST:
-        """
         return self.__height
 
     @property
     def width(self) -> int:
-        """
-            PRE:
-            POST:
-        """
         return self.__width
 
     @property
-    def grid(self) -> list[list]:
+    def grid(self) -> list:
         return self.__grid
 
     def init_grid(self) -> None:
-        """Init the grid with cell
+        """Initialize the grid with empty cells."""
 
-            PRE:
-            POST:
-        """
+        self.__grid = []
 
         for row in range(self.__height):
-            self.__grid.append([])
+            line = []
+
             for col in range(self.__width):
-                cell = c.Cell() # create a cell
-                cell.type_cell = "empty" # type empty
-                self.__grid[row].append(cell)
+                line.append(c.Cell())
 
-    def set_element_grid(self, row :int, col:int, type_cell : dict) -> None:
-        """
-        """
+            self.__grid.append(line)
 
-        if row > self.__height:
+    def set_element_grid(self, row: int, col: int, type_cell: str) -> None:
+        """Place an element in the grid."""
+
+        if row < 0 or col < 0:
+            raise e.NegativeValueError()
+
+        if row >= self.__height:
             raise e.RowPositionError()
-        if col > self.__width:
+
+        if col >= self.__width:
             raise e.ColPositionError()
-        
-        if row < 0:
-            raise NegativeValueError()
-        if col < 0:
-            raise NegativeValueError()
+
         if self.__grid[row][col].type_cell != "empty":
             raise e.NotAllowedPosition()
-        
 
         self.__grid[row][col].type_cell = type_cell
 
-    def get_count_cell_available(self,cell_type : c) -> int:
-        """
-        """
-        sum_tot = 0
+    def get_count_cell_available(self, cell_type: str) -> int:
+        """Count the number of cells of a given type."""
 
-        for row in range(self.__height):
+        count = 0
 
-            for col in range(len(self.__grid[row])):
+        for row in self.__grid:
+            for cell in row:
+                if cell.type_cell == cell_type:
+                    count += 1
 
-                if self.__grid[row][col].type_cell == cell_type:
-                    sum_tot += 1
-                
-        return sum_tot
+        return count
