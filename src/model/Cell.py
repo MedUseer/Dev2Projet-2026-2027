@@ -1,5 +1,6 @@
+from model import ErrorManage as e
 
-TYPE_FOR_CELL = ["empty", "gem", "wall", "robot", "arrival"]
+TYPE_FOR_CELL = ["empty", "gem", "wall", "up", "arrival","down","right","left"]
 
 
 class Cell:
@@ -7,7 +8,7 @@ class Cell:
 
     def __init__(self, type_cell: str = "empty") -> None:
         if type_cell not in TYPE_FOR_CELL:
-            raise NotAllowedDomainError()
+            raise e.NotAllowedDomainError()
 
         self.__type_cell = type_cell
 
@@ -19,6 +20,6 @@ class Cell:
     @type_cell.setter
     def type_cell(self, new_type_of_cell: str) -> None:
         if new_type_of_cell not in TYPE_FOR_CELL:
-            raise NotAllowedDomainError()
+            raise e.NotAllowedDomainError()
 
         self.__type_cell = new_type_of_cell
