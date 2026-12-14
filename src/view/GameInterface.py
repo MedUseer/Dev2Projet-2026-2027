@@ -129,16 +129,16 @@ class GameInterface:
 
 
     def create_instruction_simple(self, zone, selection : str, text : str) -> None:
-        bloc = tk.Label(zone, text=text, bg="green", pady=4, font=self.font_block)
+        bloc = tk.Label(zone, text=text, bg="cyan2", pady=4, font=self.font_block)
         bloc.selection = selection
         bloc.pack(fill="x")
         bloc.bind("<Button-3>", lambda event: bloc.destroy())  # click right -> delete
 
     def create_repeat(self, zone, text : str) -> None:
-        bloc = tk.Frame(zone, bg="gold")
-        header = tk.Frame(bloc, bg="gold")
+        bloc = tk.Frame(zone, bg="deepskyblue2")
+        header = tk.Frame(bloc, bg="deepskyblue2")
         header.pack(fill="x")
-        title = tk.Label(header, text=text, bg="gold", font=self.font_block)
+        title = tk.Label(header, text=text, bg="deepskyblue2", font=self.font_block)
         title.pack(side="left")
         bloc.cpt = tk.Spinbox(header, from_=1, to=99, width=3)
         bloc.cpt.pack(side="right")
@@ -150,23 +150,23 @@ class GameInterface:
             w.bind("<Button-3>", lambda event: bloc.destroy())
 
     def create_if(self, zone) -> None:
-        bloc = tk.Frame(zone, bg="orange")
+        bloc = tk.Frame(zone, bg="deepskyblue2")
 
-        header = tk.Frame(bloc, bg="orange")
+        header = tk.Frame(bloc, bg="deepskyblue2")
         header.pack(fill="x")
-        title = tk.Label(header, text="Si", bg="orange", font=self.font_block)
+        title = tk.Label(header, text="Si", bg="deepskyblue2", font=self.font_block)
         title.pack(side="left")
         bloc.condition = ttk.Combobox(header, values=["gemme", "mur"], state="readonly", width=8)
         bloc.condition.current(0)
         bloc.condition.pack(side="left", padx=5)
-        front_of = tk.Label(header, text="devant", bg="orange", font=self.font_block)
+        front_of = tk.Label(header, text="devant", bg="deepskyblue2", font=self.font_block)
         front_of.pack(side="left")
 
         bloc.corps_instructions = tk.Frame(bloc, bg="lightyellow")
         bloc.corps_instructions.pack(fill="x", padx=(25, 0))
         self.create_instruction_emplacement(bloc.corps_instructions)
 
-        else_bloc = tk.Label(bloc, text="Sinon", bg="red", anchor="w", font=self.font_block)
+        else_bloc = tk.Label(bloc, text="Sinon", bg="cadetblue1", anchor="w", font=self.font_block)
         else_bloc.pack(fill="x")
 
         bloc.corps_else = tk.Frame(bloc, bg="mistyrose")
@@ -180,19 +180,19 @@ class GameInterface:
 
 
     def create_header(self, title : str,mode : bool, record_level : str | None = None, max_instructions : int | None = None, count_instructions : int = 0,) -> None:
-        title_font = tf.Font(root=self.window, family="TimesNewRoman",size=20)
-        text_font = tf.Font(root=self.window, family="TimesNewRoman",size=12)
+        title_font = tf.Font(root=self.window, family="TimesNewRoman",size=25)
+        text_font = tf.Font(root=self.window, family="TimesNewRoman",size=20)
         self.frame_header.pack_propagate(False)
-        self.frame_header.config(bg="PaleGreen2")
+        self.frame_header.config(bg="cyan3")
         if mode:
             btn_record_level = tk.Button(self.frame_header,text="enregistrer le niveau",command=record_level)#button for show the stateful of current level
             btn_record_level.place(relx="0.0",rely="0.0",anchor="nw")
 
         if max_instructions is not None:
-            instructions_count = tk.Label(self.frame_header,text=f"instructions en cours {count_instructions}/{max_instructions}",font=text_font,bg="PaleGreen2",fg="white") #instructions ...
+            instructions_count = tk.Label(self.frame_header,text=f"instructions en cours {count_instructions}/{max_instructions}",bg='cyan3',font=text_font,fg="darkslategray") #instructions ...
             instructions_count.place(relx=1,rely=1,anchor="se")
 
-        title = tk.Label(self.frame_header,text=title,font=title_font,bg="PaleGreen2",fg="white") # title
+        title = tk.Label(self.frame_header,text=title,font=title_font,bg="cyan3",fg="darkslategray") # title
 
         #positionning
         title.place(relx=0.5,rely=0.5,anchor="center")
@@ -200,9 +200,9 @@ class GameInterface:
 
     def create_grid_main(self, grid: Grid, mode: bool = True) -> None:
 
-        self.frame_main.config(bg="MediumAquaMarine")
+        self.frame_main.config(bg="SeaGreen1")
         frame_grid = tk.Frame(self.frame_main, relief="ridge", borderwidth=6,
-                              bg="MediumSeaGreen")
+                              bg="honeydew")
         frame_grid.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
 
         for row in range(len(grid)):
@@ -230,14 +230,14 @@ class GameInterface:
 
     def create_instructions_allowed_main(self,instructions_allowed : list[str]) -> None:
         self.frame_instructions.pack_propagate(False)
-        self.frame_instructions.config(bg="MediumSeaGreen")
+        self.frame_instructions.config(bg="palegreen")
         self.frame_instructions.grid(row=0, column=1, sticky="nsew", padx=10, pady=10)
         self.create_instruction_emplacement(self.frame_instructions)
-        self.frame_instructions_allowed.config(bg="MediumSeaGreen")
+        self.frame_instructions_allowed.config(bg="paleturquoise")
         self.frame_instructions_allowed.grid(row=0, column=2, sticky="nsew", padx=10, pady=10)
 
         for i in range(len(instructions_allowed)):
-            label = tk.Label(self.frame_instructions_allowed, text=self.instructions_match[instructions_allowed[i]], bg="DarkOliveGreen",pady=6, font=self.font_block)
+            label = tk.Label(self.frame_instructions_allowed, text=self.instructions_match[instructions_allowed[i]], bg="cyan3",pady=6, font=self.font_block)
             label.selection = instructions_allowed[i]
             label.pack(fill="x", padx=10, pady=5)
 
@@ -255,7 +255,7 @@ class GameInterface:
     def create_start_program_footer(self) -> None:
 
         self.frame_footer.pack_propagate(False)
-        self.frame_footer.config(bg="PaleGreen")
+        self.frame_footer.config(bg="cyan3")
 
         button_run_complete = tk.Button(self.frame_footer,text=self.buttons_icons['complete'], command= lambda: self.send("all"))
         button_step_by_step = tk.Button(self.frame_footer,text=self.buttons_icons['step'], command= lambda: self.send("step"))
