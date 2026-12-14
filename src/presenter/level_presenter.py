@@ -68,7 +68,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
             grid.init_grid()
             current_level.grid = grid.grid
             break
-        except ValueError:
+        except TypeError:
             print("Veuillez entrer des nombres entier (ex. 5,7).")
         except WidthGridDimensionsError:
             print("Attention, le nombre de ligne doit être au minimum de 5 et au maximum de 10.")
