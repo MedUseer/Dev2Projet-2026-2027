@@ -7,7 +7,7 @@ from model.Robot import Robot
 from presenter.player_presenter import build_level   # reset level
 import utils as u
 import json
-
+import time
 robot = None
 initial_grid = None      
 finished = False         
@@ -22,6 +22,7 @@ def record_level() -> None:
         return
 
     print("\nenregistrement en cours ...")
+    time.sleep(5)
     with open('data/level_record.json','r') as jsonFile: # reading in json file
         data_level = json.loads(jsonFile.read())
 
@@ -58,7 +59,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
     #error manage missed
 
     current_level.title = title # update the model
-    interface.window.after(0,interface.create_header,title,True,record_level) # update view
+    interface.window.after(0,interface.create_header,title,True,record_level,None) # update view
 
     while True:
         try:
@@ -128,6 +129,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
         try:
             max_instructions = int(input("Nombres d'instruction au maximum : "))
             current_level.max_instructions = max_instructions # update model
+            interface.window.after(0,interface.create_header,current_level.title,True,record_level,max_instructions) # update view
             break
         except NegativeValueError:
             print("Attention, veuillez entrer un nombre entier supérieur à 0")
@@ -149,7 +151,6 @@ def create_level(interface : GameInterface,level : Level) -> None:
                 try:
                     position_gem = input(f"Position pour la gemme n°{g} (ex.1,2) : ")
                     row_gem,col_gem = u.parsing(position_gem,',')
-
                     grid.set_element_grid(int(row_gem),int(col_gem),"gem") # update the model
                     current_level.grid = grid.grid
                     interface.window.after(0,interface.create_grid_main,grid.grid)
@@ -246,6 +247,8 @@ def send_and_run(mode: str) -> None:
         return
 
     nb_instructions = prog.count_instructions(program)
+    current_interface.window.after(0,current_interface.create_header,current_level.title,False,record_level,current_level.max_instructions,nb_instructions) # update view
+
     if nb_instructions > current_level.max_instructions:
         current_interface.show_too_many_instructions(current_level.max_instructions)
         return
