@@ -300,12 +300,14 @@ class GameInterface:
     
     #messages boxes
     def show_level_complete(self, stars: int | None = None) -> None:
-            """Show a message when the level is completed (with the stars if given)."""
-            message = "Bravo ! Tu as complété le niveau"
-            if stars is not None:
-                message += "\n\n" + ":star:" * stars + "☆" * (3 - stars)
-            messagebox.showinfo("Niveau terminé", message, parent=self.window)
+        """Show a message when the level is completed (with the stars if given)."""
+        message = "Bravo ! Tu as complété le niveau !"
 
+        if stars is not None:
+            stars = max(0, min(stars, 3))
+            message += "\n\n" + "★" * stars + "☆" * (3 - stars)
+
+        messagebox.showinfo("Niveau terminé", message, parent=self.window)
     def show_wall_hit(self, step: int | None = None) -> None:
             """Show a message when the robot hits a wall."""
             message = "Le robot s'est cogné dans un mur"
