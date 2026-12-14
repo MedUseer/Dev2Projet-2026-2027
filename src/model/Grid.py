@@ -64,7 +64,7 @@ class Grid:
             - Chaque cellule est un objet distinct.
             - La grille est réinitialisée si elle était déjà initialisée.
             - Retourne None.
-            - Aucune exception fonctionnelle n'est levée.
+            - Aucune exception n'est levée.
         """
 
         self.__grid = []
