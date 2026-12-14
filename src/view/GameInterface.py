@@ -294,6 +294,8 @@ class GameInterface:
                 program.append([cond, if_body, else_body])
 
         return program
+    
+    #messages boxes
     def show_level_complete(self, stars: int | None = None) -> None:
             """Show a message when the level is completed (with the stars if given)."""
             message = "Bravo ! Tu as complété le niveau"
@@ -301,13 +303,19 @@ class GameInterface:
                 message += "\n\n" + ":star:" * stars + "☆" * (3 - stars)
             messagebox.showinfo("Niveau terminé", message, parent=self.window)
 
-    def show_wall_hit(self, message : str = "Tu as tapé un mur !") -> None:
+    def show_wall_hit(self, step: int | None = None) -> None:
             """Show a message when the robot hits a wall."""
+            message = "Le robot s'est cogné dans un mur"
+            if step is not None:
+                message += f" à l'étape {step}"
             messagebox.showwarning("Aïe !", f"{message}", parent=self.window)
 
-    def show_out_of_bounds(self) -> None:
+    def show_out_of_bounds(self, step: int | None = None) -> None:
             """Show a message when the robot goes out of the grid."""
-            messagebox.showwarning("Aïe !", "Tu es sorti de la grille !", parent=self.window)
+            message = "Le robot a essayé de sortir de la grille"
+            if step is not None:
+                message += f" à l'étape {step}"
+            messagebox.showwarning("Aïe !", f"{message} !", parent=self.window)
 
     def show_not_arrived(self) -> None:
             """Show a message when the program is finished but the robot is not on the arrival."""

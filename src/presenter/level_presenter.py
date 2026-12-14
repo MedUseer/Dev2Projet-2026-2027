@@ -268,10 +268,11 @@ def send_and_run(mode: str) -> None:
         current_interface.show_level_complete()
     elif prog.failed_step is not None:
         finished = True
+        step_number = prog.failed_step + 1
         if prog.error_message == "Hit a wall !":
-            current_interface.show_wall_hit()
+            current_interface.show_wall_hit(step_number)
         elif prog.error_message == "Out of the bounds !":
-            current_interface.show_out_of_bounds()
+            current_interface.show_out_of_bounds(step_number)
     elif prog.current_step >= len(prog.instructions):   
         finished = True
         current_interface.show_not_arrived()

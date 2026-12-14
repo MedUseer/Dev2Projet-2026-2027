@@ -82,11 +82,12 @@ def start_game(level_data: dict, pseudo: str) -> None:
             save_result(pseudo, result)
             interface.show_level_complete(stars)
         elif prog.failed_step is not None:
-            finished = True
+            finished = True 
+            step_number = prog.failed_step + 1 
             if prog.error_message == "Hit a wall !":
-                interface.show_wall_hit()
+                interface.show_wall_hit(step_number)
             elif prog.error_message == "Out of the bounds !":
-                interface.show_out_of_bounds()
+                interface.show_out_of_bounds(step_number)
         elif prog.current_step >= len(prog.instructions):   # program finished without arrival
             finished = True
             interface.show_not_arrived()
