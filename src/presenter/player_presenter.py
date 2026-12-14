@@ -29,13 +29,13 @@ def build_level(level_data: dict):
             if type_cell != "empty":
                 grid.set_element_grid(row, col, type_cell)
 
-    level = Level()                            # à adapter à ton constructeur
+    level = Level()                            
     level.title = level_data['title']
     level.grid = grid.grid
     level.allowed_instructions = level_data['allowed_instructions']
     level.max_instructions = level_data['max_instructions']
     level.reference_solution_instructions_count = level_data.get('reference_solution_instructions_count', 1)
-    level.start_position = start_position      # utilisé par Program.reset()
+    level.start_position = start_position      
     level.arrival_position = arrival_position
     return level, grid
     
@@ -62,6 +62,8 @@ def start_game(level_data: dict, pseudo: str) -> None:
             return
 
         nb_instructions = prog.count_instructions(program)
+        interface.window.after(0,interface.create_header,level.title,False,None,level.max_instructions,nb_instructions) # update view
+
         if nb_instructions > level.max_instructions:     # too many instructions: not run
             interface.show_too_many_instructions(level.max_instructions)
             return
@@ -93,8 +95,7 @@ def start_game(level_data: dict, pseudo: str) -> None:
             interface.show_not_arrived()
 
     interface.run_callback = send_and_run      # the buttons of the footer will call it
-
-    interface.create_header(level_data['title'], False)
+    interface.create_header(level_data['title'], False,None,level.max_instructions,0)
     interface.create_grid_main(grid.grid)
     interface.create_instructions_allowed_main(level_data['allowed_instructions'])
     interface.create_start_program_footer()
