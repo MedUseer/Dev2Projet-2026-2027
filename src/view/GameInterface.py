@@ -228,22 +228,36 @@ class GameInterface:
 
                 cell.grid(row=row, column=col, sticky="nsew")
 
-    def create_instructions_allowed_main(self,instructions_allowed : list[str]) -> None:
+    def create_instructions_allowed_main(self, instructions_allowed: list[str]) -> None:
         self.frame_instructions.pack_propagate(False)
         self.frame_instructions.config(bg="palegreen")
         self.frame_instructions.grid(row=0, column=1, sticky="nsew", padx=10, pady=10)
-        self.create_instruction_emplacement(self.frame_instructions)
+
+        canvas = tk.Canvas(self.frame_instructions, bg="palegreen", highlightthickness=0)
+        scrollbar = tk.Scrollbar(self.frame_instructions, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=scrollbar.set)
+        scrollbar.pack(side="right", fill="y")
+        canvas.pack(side="left", fill="both", expand=True)
+
+        self.frame_instructions_inner = tk.Frame(canvas, bg="palegreen")
+        window_id = canvas.create_window((0, 0), window=self.frame_instructions_inner, anchor="nw")
+
+        self.frame_instructions_inner.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda e: canvas.itemconfig(window_id, width=e.width))
+
+        self.create_instruction_emplacement(self.frame_instructions_inner)
+
         self.frame_instructions_allowed.config(bg="paleturquoise")
         self.frame_instructions_allowed.grid(row=0, column=2, sticky="nsew", padx=10, pady=10)
 
         for i in range(len(instructions_allowed)):
-            label = tk.Label(self.frame_instructions_allowed, text=self.instructions_match[instructions_allowed[i]], bg="cyan3",pady=6, font=self.font_block)
+            label = tk.Label(self.frame_instructions_allowed, text=self.instructions_match[instructions_allowed[i]], bg="cyan3", pady=6, font=self.font_block)
             label.selection = instructions_allowed[i]
             label.pack(fill="x", padx=10, pady=5)
 
             label.bind("<Button-1>", self.drag_start)
             label.bind("<B1-Motion>", self.drag_motion)
-            label.bind("<ButtonRelease-1>",self.drag_and_drop)
+            label.bind("<ButtonRelease-1>", self.drag_and_drop)
 
     def send(self, mode:str):
         if self.run_callback is not None:          # mode player
@@ -264,7 +278,7 @@ class GameInterface:
 
     def get_instructions(self, zone=None) -> list:
         if zone is None:
-            zone = self.frame_instructions
+            zone = self.frame_instructions_inner
 
         program = []
 
