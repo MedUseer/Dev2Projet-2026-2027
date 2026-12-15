@@ -4,6 +4,7 @@ from model.ErrorManage import *
 from view.GameInterface import GameInterface
 from model.Program import Program
 from model.Robot import Robot
+from model.Instruction import Instruction
 from presenter.player_presenter import build_level   # reset level
 import utils as u
 import json
@@ -119,12 +120,23 @@ def create_level(interface : GameInterface,level : Level) -> None:
             print("Attention, veuillez entrer un nombre entier supérieur ou égal à 0")
     
     # choose allowed_instructions 
-    
-    allowed_instructions = input("Instructions autorisée (a : avancer(tout droit), d : tourner à droite, g : tourner à gauche, r : répéter, s : condition, c : collecter des gemmes ) ex.(adgr -> tous; ad -> avancer et tourner à droite) : ")
-    allowed_instructions = ",".join(allowed_instructions).split(',')
-    current_level.allowed_instructions = allowed_instructions #update model
+    while True:
+        try:
+            
+            allowed_instructions = input("Instructions autorisée (a : avancer(tout droit), d : tourner à droite, g : tourner à gauche, r : répéter, s : condition, c : collecter des gemmes ) ex.(adgr -> tous; ad -> avancer et tourner à droite) : ")
+            allowed_instructions = ",".join(allowed_instructions).split(',')
+            instructions = Instruction()
+            
+            for instruction in allowed_instructions:
+                instructions.add_instructions(instruction)
+            allowed_instructions = instructions.allowed_instructions
+            current_level.allowed_instructions = allowed_instructions #update model
 
-    interface.window.after(0,interface.create_instructions_allowed_main,allowed_instructions)
+            interface.window.after(0,interface.create_instructions_allowed_main,allowed_instructions)
+            break
+        except NotAllowedDomainError:
+            print("Veuillez entrer une instructions valide (a,d,g,r,c,s) : \n")
+
     while True:
         try:
             max_instructions = int(input("Nombres d'instruction au maximum : "))
@@ -171,7 +183,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
     # choose number of walls
     
     try:    
-        walls_count = int(input("Nombres de murs à place (ex. 2): "))
+        walls_count = int(input("Nombres de murs à place (ex. 3) : "))
     
         cell_available_count = grid.get_count_cell_available('empty')
 
