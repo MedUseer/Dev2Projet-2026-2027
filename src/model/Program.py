@@ -1,6 +1,6 @@
 from model.Robot import Robot
 from model.Level import Level
-import model.Instructions as Instructions
+import model.Instruction as Instruction
 
 class Program:
     
@@ -70,8 +70,8 @@ class Program:
                     result.append(parse(instr))
                 elif isinstance(instr, int):
                     result.append(instr)
-                elif instr in Instructions.dico_instructions:
-                    result.append(Instructions.dico_instructions[instr])
+                elif instr in Instruction.dico_instructions:
+                    result.append(Instruction.dico_instructions[instr])
                 elif instr in condition_map:
                     result.append(condition_map[instr])
             return result
@@ -86,7 +86,7 @@ class Program:
                 if isinstance(instruction, list):
                     self.count += 1
                     parse(instruction)
-                elif instruction in Instructions.dico_instructions:
+                elif instruction in Instruction.dico_instructions:
                     self.count += 1
         parse(game_instructions)
         return self.count
