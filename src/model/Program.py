@@ -221,7 +221,7 @@ class Program:
         while self.__pending_actions and isinstance(self.__pending_actions[0], list):
             block = self.__pending_actions.pop(0)
             
-            if len(block) < 2:
+            if len(block) == 0:
                 self.__error_message = f"Invalid block : {block}"
                 self.__failed_step = self.__current_step
                 self.__pending_actions.clear()
