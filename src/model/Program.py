@@ -99,7 +99,7 @@ class Program:
         """
         grid = self.__level.grid
         next_row, next_col = self.__robot.get_next_position()
-        is_out_of_the_bounds = next_row < 0 or next_row >= len(grid) or next_col < 0or next_col >= len(grid[0])
+        is_out_of_the_bounds = next_row < 0 or next_row >= len(grid) or next_col < 0 or next_col >= len(grid[0])
         if is_out_of_the_bounds:
             return False
 
