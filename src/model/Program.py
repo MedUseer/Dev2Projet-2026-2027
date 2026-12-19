@@ -94,15 +94,12 @@ class Program:
 
 
     def check_condition(self, condition: str) -> bool:
-        """ """
+        """
+        Check whether the cell in front of the robot matches the given condition if-else ("wall" or "gem").
+        """
         grid = self.__level.grid
         next_row, next_col = self.__robot.get_next_position()
-        is_out_of_the_bounds = (
-            next_row < 0
-            or next_row >= len(grid)
-            or next_col < 0
-            or next_col >= len(grid[0])
-        )
+        is_out_of_the_bounds = next_row < 0 or next_row >= len(grid) or next_col < 0or next_col >= len(grid[0])
         if is_out_of_the_bounds:
             return False
 
@@ -117,7 +114,20 @@ class Program:
                 return False
     
     def do_action(self, action: str) -> bool : 
-            """ """          
+            """ 
+            Exécute une instruction atomique de base du robot sur la grille du niveau
+            (avancer, tourner à gauche, tourner à droite ou ramasser une gemme).
+            
+            PRE:
+                - Le robot et le niveau associés au programme sont initialisés.
+                
+            POST:
+                - Si action vaut "forward" (EF-03.3, RM-04) : fait avancer le robot d'une case et retourne True.
+                - Si le déplacement sort de la grille (RM-01, EF-04.2) ou heurte un mur (RM-06, EF-04.1) : le robot ne bouge pas, l'erreur et l'étape d'échec sont enregistrées, et retourne False.
+                - Si action vaut "turn_left" (EF-03.4) ou "turn_right" (EF-03.5) : fait pivoter le robot de 90° sur place et retourne True.
+                - Si action vaut "collect" (RM-07) : ramasse la gemme si la case en contient une, et retourne True.
+                - Pour toute autre valeur de action : ne modifie rien sur le robot ni la grille, enregistre l'erreur et l'étape d'échec, et retourne False.
+            """          
             match action :
                 case "forward" :
                     old_row, old_col = self.__robot.current_position
@@ -172,16 +182,22 @@ class Program:
     
     def run_step_by_step(self) -> bool:
         """
-        Execute a single program instruction at the current step (current_step).
+        Exécute une seule action de base à partir de l'étape courante du programme (EF-03.2, RM-03).
 
-        PRE:
-            - current_step must be a valid integer between 0 and len(self.instructions) - 1 (inclusive).
-            - The robot and level are initialized.
-        POST:
-            - Executes the instruction pointed to by self.current_step (RM-03).
-            - Increments self.current_step by 1 if instruction execution succeeds.
-            - Updates failed_step and error_message if a collision (RM-06) or going out of bounds occurs.
-            - Returns True if the step succeeds, False if blocked or on failure.
+        PRE :
+            - Aucune.
+            
+        POST :
+            - Si le robot est déjà sur la case d'arrivée (RM-08) : ne modifie rien et retourne False.
+            - Si l'étape courante est négative ou hors de la liste d'instructions : ne modifie rien et retourne False.
+            - Si l'instruction courante est un bloc (répétition ou condition si/sinon, RM-04), exécute une seule action de base à la fois.
+            - Passe à l'étape suivante uniquement lorsque l'instruction ou le bloc courant est terminé (ou vide), puis retourne True.
+            - Si le robot atteint l'arrivée (RM-08), arrête le bloc courant et retourne True.
+            - En cas de bloc invalide, collision avec un mur (RM-06) ou sortie de grille (RM-01) : enregistre l'erreur et l'étape d'échec, ne passe pas à l'étape suivante et retourne False.
+
+        Exceptions :
+            - TypeError si l'étape courante n'est pas un entier (ou est un booléen).
+            - TypeError si le robot ou le niveau vaut None.
         """
         if not isinstance(self.__current_step, int) or isinstance(self.__current_step, bool):
             raise TypeError("current_step must be an integer.")
@@ -276,19 +292,20 @@ class Program:
     
     def run_all(self) -> bool:
         """
-        Execute all program instructions in order until completion or an error occurs.
+        Exécute toutes les instructions du programme dans l'ordre (EF-03.1, RM-03).
 
-        PRE:
-            - self.instructions is a list of instructions (may be empty).
-            - The associated robot and level (grid, walls, gems, goal) are properly initialized.
-        POST:
-            - Sequentially executes all instructions in the program (RM-03).
-            - Updates the robot's state (current_position, direction) and execution state (current_step, failed_step, error_message).
-            - Stops immediately if the robot hits a wall (RM-06) or goes out of bounds of the grid (RM-01).
-            - Returns True if all instructions succeed.
-            - Returns False if the instruction list is empty (CA-03.4) or if an error occurs.
-            Exceptions:
-                - Raises TypeError if robot or level is None.
+        PRE :
+            - Aucune.
+
+        POST :
+            - Si la liste d'instructions est vide : ne modifie rien et retourne False.
+            - Exécute les instructions les unes après les autres jusqu'à la fin.
+            - S'arrête immédiatement et retourne False dès qu'une erreur survient (mur RM-06, sortie de grille RM-01, bloc ou action invalide) ; l'erreur et l'étape d'échec sont enregistrées (EF-04.3, EF-04.4).
+            - S'arrête immédiatement et retourne True dès que le robot atteint la case d'arrivée (RM-08).
+            - Retourne True si toutes les instructions se terminent sans erreur.
+
+        Exceptions :
+            - TypeError si le robot ou le niveau vaut None.
         """
         if self.__robot is None or self.__level is None:
             raise TypeError("Robot and level not initialized.")
@@ -308,16 +325,6 @@ class Program:
     def reached(self) -> bool:
         """
         Check whether the robot has reached the level's goal position (arrival_position).
-
-        PRE:
-            - The level has a defined goal cell (arrival_position / RM-08).
-            - The robot's current position (robot.current_position) is initialized.
-        POST:
-            - Compares the robot's current position with the level's goal cell (D-01.3).
-            - Returns True if the coordinates match exactly, False otherwise.
-            Excptions:
-                - Raises TypeError if robot or robot.current_position is not defined (None).
-                - Raises ValueError if level is not initialized (None).
         """
         if self.__robot is None or self.__robot.current_position is None:
             raise TypeError("The robot's position is undefined.")
@@ -329,14 +336,6 @@ class Program:
     def reset(self, new_Level : Level) -> None:
         """
         Reset the level, robot position/state, and execution progress while keeping instructions.
-        
-        PRE:
-            - new_Level is a re-loaded/initialized Level instance with a valid start_position.
-        POST:
-            - Replaces self.__level with new_Level.
-            - Resets execution state: current_step = 0, failed_step = None, error_message = "".
-            - If self.__robot is not None, resets its position to start_position, direction to "up", and collected_gems to 0.
-            - Preserves self.__instructions unchanged so the player can edit and re-run the program.
         """
         self.__level = new_Level
         self.__current_step = 0
