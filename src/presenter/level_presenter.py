@@ -267,10 +267,14 @@ def send_and_run(mode: str) -> None:
 
     prog.set_instructions(program)
     print(program)
+
     if mode == "step":
+        current_interface.highlight(prog.current_step)
         prog.run_step_by_step()
     else:
+        current_interface.highlight(-1)
         prog.run_all()
+
     current_interface.create_grid_main(grid.grid)
     current_interface.window.update()  
 
