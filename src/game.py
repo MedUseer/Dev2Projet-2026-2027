@@ -1,41 +1,95 @@
 import tkinter as tk
 import json
 import presenter.player_presenter as pp
+from model.result_storage import load_result
 
 if __name__ == "__main__":
     window = tk.Tk()
     window.geometry("500x700")
 
-    title = tk.Label(window, text="Bienvenue sur le Launcher !!!", fg="blue")
-    field_pseudo = tk.Label(text="Votre pseudo : ", fg="red")
+    title_label = tk.Label(window, text="Bienvenue sur le Launcher !!!", fg="blue")
+    field_pseudo = tk.Label(window, text="Votre pseudo : ", fg="red")
     pseudonyme = tk.Entry(window)
     field_pseudo.place(relx=0, rely=0, anchor='nw', y=77, x=10)
     pseudonyme.place(relx=0.5, rely=0, anchor='n', y=80)
-    title.place(relx=0.5, rely=0, anchor='n', y=10)
-    all_level = tk.Listbox(window, height=15, width=20)
+    title_label.place(relx=0.5, rely=0, anchor='n', y=10)
+    all_level = tk.Listbox(window, height=15, width=20, exportselection=False)
+    all_pseudos = tk.Listbox(window, height=15, width=20, exportselection=False)
 
     with open('data/level_record.json', 'r') as levelFile:
-        levels = json.loads(levelFile.read())  # convert JSON file to python value (here is a list)
+        levels = json.loads(levelFile.read())
         for level in levels:
             all_level.insert(tk.END, level['title'])
 
-    all_level.place(relx=0.5, rely=0.5, anchor='center')
+    all_level.place(relx=0.5, rely=0.5, x=30, anchor='center')
+    all_pseudos.place(relx=0.0, rely=0.5, x=20, anchor='w')
 
-    def select_level() -> None:
+    def init_pseudos() -> None:
+        all_pseudos.delete(0, tk.END)
+        try:
+            with open("data/player_record.json", "r") as f1:
+                for p in json.loads(f1.read()).keys():
+                    all_pseudos.insert(tk.END, p)
+        except (FileNotFoundError, json.JSONDecodeError):
+            pass  # none player recorder
+
+    def refresh(event=None) -> None:
+        """Affiche le résultat si le joueur a déjà réussi le niveau choisi."""
+        info.config(text="")
+        button.config(text="Jouer")
+        next_button.place_forget()
+
         selected = all_level.curselection()
         pseudo = pseudonyme.get().strip()
-
-        if not selected or not pseudo:    # no level selected or no pseudo
+        if not selected or not pseudo:
             return
 
-        title = all_level.get(selected[0])
-        for level in levels:
-            if level['title'] == title:
-                all_level.selection_clear(0, tk.END)  # clear the selection
-                pp.start_game(level, pseudo)
-                break
+        index = selected[0]
+        result = load_result(pseudo, all_level.get(index))
+        if result is None:
+            return
 
-    button = tk.Button(window, text="Jouer", command=select_level)
+        stars = "★" * result.stars_count + "☆" * (3 - result.stars_count)
+        info.config(text=f"Bravo, niveau réussi ! {stars}")
+        button.config(text="Rejouer")
+        if index + 1 < len(levels):
+            next_button.place(relx=0.5, rely=0.5, y=290, anchor="s")
+
+    def select_pseudo(event) -> None:
+        selected = all_pseudos.curselection()
+        if selected:
+            pseudonyme.delete(0, tk.END)
+            pseudonyme.insert(0, all_pseudos.get(selected[0]))
+            refresh()
+
+    def play() -> None:
+        selected = all_level.curselection()
+        pseudo = pseudonyme.get().strip()
+        if not selected or not pseudo:
+            return
+
+        level = levels[selected[0]]
+        all_level.selection_clear(0, tk.END)
+        refresh()
+        pp.start_game(level, pseudo)
+
+    def play_next() -> None:
+        selected = all_level.curselection()
+        if selected:
+            index = selected[0] + 1
+            all_level.selection_clear(0, tk.END)
+            all_level.selection_set(index)
+            play()
+
+    info = tk.Label(window, fg="green")
+    info.place(relx=0.5, rely=0.5, y=250, anchor="s")
+    button = tk.Button(window, text="Jouer", command=play)
     button.place(relx=0.5, rely=0.5, y=215, anchor="s")
+    next_button = tk.Button(window, text="Niveau suivant", command=play_next)
 
+    all_pseudos.bind("<<ListboxSelect>>", select_pseudo)
+    all_level.bind("<<ListboxSelect>>", refresh)
+    pseudonyme.bind("<KeyRelease>", refresh)
+
+    init_pseudos()
     window.mainloop()
