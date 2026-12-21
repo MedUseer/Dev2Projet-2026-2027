@@ -343,3 +343,13 @@ class GameInterface:
     def show_too_many_instructions(self, maximum: int) -> None:
             """Show a message when the program uses more instructions than allowed."""
             messagebox.showwarning("Trop d'instructions", f"Ton programme dépasse la limite de {maximum} instructions.", parent=self.window)
+    
+    def highlight(self, number: int) -> None:
+        """surround the instruction with a red color (it's surbrillance :)) )"""
+        blocs = []
+        for zone in self.frame_instructions_inner.winfo_children():
+            blocs.extend(zone.winfo_children())  
+
+        for i, bloc in enumerate(blocs):
+            color = "red" if i == number else bloc["bg"]
+            bloc.config(highlightthickness=3, highlightbackground=color, highlightcolor=color)
