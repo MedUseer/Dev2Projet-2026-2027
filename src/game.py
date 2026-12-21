@@ -34,7 +34,7 @@ if __name__ == "__main__":
             pass  # none player recorder
 
     def refresh(event=None) -> None:
-        """Affiche le résultat si le joueur a déjà réussi le niveau choisi."""
+        """Display the result if the player has already completed the selected level."""
         info.config(text="")
         button.config(text="Jouer")
         next_button.place_forget()
