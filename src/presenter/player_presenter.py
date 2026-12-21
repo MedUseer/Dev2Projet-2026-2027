@@ -71,8 +71,10 @@ def start_game(level_data: dict, pseudo: str) -> None:
         prog.set_instructions(program)
         print(program)
         if mode == "step":
+            interface.highlight(prog.current_step)
             prog.run_step_by_step()
         else:
+            interface.highlight(-1)     # remove the red color
             prog.run_all()
         interface.create_grid_main(grid.grid)
         interface.window.update()          # draw the grid before the message
