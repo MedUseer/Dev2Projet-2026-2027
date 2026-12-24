@@ -32,7 +32,7 @@ class GameInterface:
         self.font_cell = tf.Font(root=self.window, family="TimesNewRoman", size=18)    
 
         self.type_cells = {
-            "empty":   "",
+            None:   "",
             "up":      self.load_img("robot_back.png"),
             "down":    self.load_img("robot_face.png"),
             "right":   self.load_img("robot_right.png"),
