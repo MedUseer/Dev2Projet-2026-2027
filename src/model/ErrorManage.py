@@ -16,10 +16,6 @@ class HeightGridDimensionsError(Exception):
     pass
 class WidthGridDimensionsError(Exception):
     pass
-class RowGridDimensionsError(Exception):
-    pass
-class ColGridDimensionsError(Exception):
-    pass
 class RowPositionError(Exception):
     pass
 class ColPositionError(Exception):
