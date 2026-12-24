@@ -6,6 +6,7 @@ from model.Program import Program
 from model.Robot import Robot
 from model.Instruction import Instruction
 from presenter.player_presenter import build_level   # reset level
+import model.ErrorManage as e
 import utils as u
 import json
 import time
@@ -65,11 +66,17 @@ def create_level(interface : GameInterface,level : Level) -> None:
     while True:
         try:
             dimension = input("Dimensions pour la grille (ex. 5x5) : ").lower()
-            height,width = u.parsing(dimension,"x")
-            grid = Grid(int(height),int(width)) # update the model
-            grid.init_grid()
-            current_level.grid = grid.grid
-            break
+            if dimension.count('x') == 1:
+                height,width = u.parsing(dimension,"x")
+                grid = Grid(int(height),int(width)) # update the model
+                grid.reset_grid()
+                current_level.grid = grid.grid
+                break
+            else:
+                raise e.ParserError()
+            
+        except ParserError:
+            print("Veuillez entrer les nombres entre 'x' ex. 4x4 ")
         except TypeError:
             print("Veuillez entrer des nombres entier (ex. 5,7).")
         except WidthGridDimensionsError:
@@ -81,14 +88,22 @@ def create_level(interface : GameInterface,level : Level) -> None:
     # set start_position and arrival_position in grid
     while True:
         try:
+            
             start_position = input("Position de départ du robot (ex. 2,2) : ")
-            row_robot,col_robot = u.parsing(start_position,",")
+            if start_position.count(',') == 1:
 
-            grid.set_element_grid(int(row_robot),int(col_robot),"up") #update the model -> Grid class
-            interface.window.after(0,interface.create_grid_main,grid.grid)
-            current_level.grid=grid.grid
-            robot = Robot((row_robot,col_robot),"up")
-            break
+                row_robot,col_robot = u.parsing(start_position,",")
+
+                grid.put_element_at_element_position(int(row_robot),int(col_robot),"up") #update the model -> Grid class
+                interface.window.after(0,interface.create_grid_main,grid.grid)
+                current_level.grid=grid.grid
+                robot = Robot((row_robot,col_robot),"up")
+                break
+            else:
+                raise e.ParserError()
+            
+        except ParserError:
+            print("Veuillez entrer les nombres entre ',' ex. 4,4 ")
         except ValueError:
             print("Veuillez entrer des nombres entiers (ex. 2,4).")
         except RowPositionError:
@@ -103,11 +118,16 @@ def create_level(interface : GameInterface,level : Level) -> None:
     while True:
         try:
             arrival_position = input("Position d'arriver du robot (ex. 0,0) : ")
-            row_robot_arrival,col_robot_arrival = u.parsing(arrival_position,",")
-            grid.set_element_grid(int(row_robot_arrival),int(col_robot_arrival),"arrival")
-            current_level.grid = grid.grid
-            interface.window.after(0,interface.create_grid_main,grid.grid,True)
-            break
+            if arrival_position.count(',') == 1:
+                row_robot_arrival,col_robot_arrival = u.parsing(arrival_position,",")
+                grid.put_element_at_element_position(int(row_robot_arrival),int(col_robot_arrival),"arrival")
+                current_level.grid = grid.grid
+                interface.window.after(0,interface.create_grid_main,grid.grid,True)
+                break
+            else:
+                raise ParserError()
+        except ParserError:
+            print("Veuillez entrer les nombres entre ',' ex. 4,4 ")
         except ValueError:
             print("Veuillez entrer des nombres entiers (ex. 2,4).")
         except NotAllowedPosition:
@@ -153,7 +173,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
     try:    
         gems_count = int(input("Nombres de gemmes à placer (ex. 3) : "))
     
-        cell_available_count = grid.get_count_cell_available('empty')
+        cell_available_count = grid.get_count_cell_available(None)
 
         if gems_count > cell_available_count:
             raise NotAvailableCell()
@@ -162,11 +182,16 @@ def create_level(interface : GameInterface,level : Level) -> None:
             while True:
                 try:
                     position_gem = input(f"Position pour la gemme n°{g} (ex.1,2) : ")
-                    row_gem,col_gem = u.parsing(position_gem,',')
-                    grid.set_element_grid(int(row_gem),int(col_gem),"gem") # update the model
-                    current_level.grid = grid.grid
-                    interface.window.after(0,interface.create_grid_main,grid.grid)
-                    break
+                    if position_gem.count(',') == 1:
+                        row_gem,col_gem = u.parsing(position_gem,',')
+                        grid.put_element_at_element_position(int(row_gem),int(col_gem),"gem") # update the model
+                        current_level.grid = grid.grid
+                        interface.window.after(0,interface.create_grid_main,grid.grid)
+                        break
+                    else:
+                        raise e.ParserError()
+                except ParserError:
+                    print("Veuillez entrer les nombres entre ',' ex. 4,4 ")
                 except NotAllowedPosition:
                     print("Attention la case est déjà occupée, veuillez choisir un autre emplacement.")
                 except RowPositionError:
@@ -185,7 +210,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
     try:    
         walls_count = int(input("Nombres de murs à place (ex. 3) : "))
     
-        cell_available_count = grid.get_count_cell_available('empty')
+        cell_available_count = grid.get_count_cell_available(None)
 
         if walls_count > cell_available_count:
             raise NotAvailableCell()
@@ -194,13 +219,17 @@ def create_level(interface : GameInterface,level : Level) -> None:
             while True:
                 try:
                     position_wall = input(f"Position pour le mur n°{w} (ex.1,2) : ")
-                    row_wall,col_wall = u.parsing(position_wall,',')
+                    if position_wall.count(',') == 1:
 
-                    grid.set_element_grid(int(row_wall),int(col_wall),"wall") # update the model
-                    current_level.grid = grid.grid
-                    interface.window.after(0,interface.create_grid_main,grid.grid)
-                    break
-
+                        row_wall,col_wall = u.parsing(position_wall,',')
+                        grid._put_element_at_element_position(int(row_wall),int(col_wall),"wall") # update the model
+                        current_level.grid = grid.grid
+                        interface.window.after(0,interface.create_grid_main,grid.grid)
+                        break
+                    else:
+                        raise e.ParserError()
+                except ParserError:
+                    print("Veuillez entrer les nombres entre ',' ex. 4,4 ")
                 except NotAllowedPosition:
                     print("Attention la case est déjà occupée, veuillez choisir un autre emplacement.")
                 except RowPositionError:
