@@ -74,7 +74,8 @@ def create_level(interface : GameInterface,level : Level) -> None:
                 break
             else:
                 raise e.ParserError()
-            
+        except ValueError:
+            print("Veuillez entrer des nombres valides ex. 5x5")
         except ParserError:
             print("Veuillez entrer les nombres entre 'x' ex. 4x4 ")
         except TypeError:
