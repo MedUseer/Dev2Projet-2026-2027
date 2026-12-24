@@ -15,7 +15,7 @@ def build_level(level_data: dict):
     cols = len(level_data['grid'][0])
 
     grid = Grid(rows, cols)
-    grid.init_grid()
+    grid.reset_grid()
     start_position = None
     arrival_position = None
     for row in range(rows):
@@ -26,8 +26,8 @@ def build_level(level_data: dict):
                 type_cell = "up"
             elif type_cell == "arrival":      # the cell of the arrival
                 arrival_position = (row, col)
-            if type_cell != "empty":
-                grid.set_element_grid(row, col, type_cell)
+            if type_cell != None:
+                grid.put_element_at_element_position(row, col, type_cell)
 
     level = Level()                            
     level.title = level_data['title']
