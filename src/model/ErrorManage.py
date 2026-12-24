@@ -24,3 +24,5 @@ class RowPositionError(Exception):
     pass
 class ColPositionError(Exception):
     pass
+class ParserError(Exception):
+    pass

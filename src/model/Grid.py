@@ -49,7 +49,7 @@ class Grid:
     def grid(self) -> list:
         return self.__grid
 
-    def init_grid(self) -> None:
+    def reset_grid(self) -> None:
         """
         Initialise la grille avec des cellules vides.
 
@@ -77,7 +77,7 @@ class Grid:
 
             self.__grid.append(line)
 
-    def set_element_grid(self, row: int, col: int, type_cell: str) -> None:
+    def put_element_at_element_position(self, row: int, col: int, type_cell : str | None) -> None:
         """
         Place un élément dans la grille.
 
@@ -99,7 +99,7 @@ class Grid:
             - Lève NotAllowedPosition si la cellule est déjà occupée.
             - Lève NotAllowedDomainError si type_cell est invalide.
         """
-
+        
         if row < 0 or col < 0:
             raise e.NegativeValueError()
 
@@ -109,7 +109,7 @@ class Grid:
         if col >= self.__width:
             raise e.ColPositionError()
 
-        if self.__grid[row][col].type_cell != "empty":
+        if self.__grid[row][col].type_cell != None:
             raise e.NotAllowedPosition()
 
         self.__grid[row][col].type_cell = type_cell

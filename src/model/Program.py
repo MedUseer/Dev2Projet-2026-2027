@@ -11,7 +11,7 @@ class Program:
         self.__failed_step = None
         self.__current_step = 0
         self.__error_message = ""
-        self.__cell_under_robot = "empty"
+        self.__cell_under_robot = None
         self.__pending_actions = [] # Queue of expanded actions waiting to be executed step by step
     
     #properties
@@ -171,7 +171,7 @@ class Program:
                     
                 case "collect" :
                     if self.__robot.collect_gems(self.__cell_under_robot):
-                        self.__cell_under_robot = "empty" # gem disapear after collect
+                        self.__cell_under_robot = None # gem disapear after collect
                     
                 case _:
                     self.__error_message = f"instructions failed : {action}"
@@ -341,7 +341,7 @@ class Program:
         self.__current_step = 0
         self.__failed_step = None
         self.__error_message = ""
-        self.__cell_under_robot = "empty"
+        self.__cell_under_robot = None
         self.__pending_actions.clear()
         
         if self.__robot is not None:
