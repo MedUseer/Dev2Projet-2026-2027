@@ -10,17 +10,17 @@ class Grid:
         Initialise une nouvelle grille.
 
         PRE :
-            - height doit être un entier.
-            - width doit être un entier.
-            - height doit être compris entre 5 et 10 inclus.
-            - width doit être compris entre 5 et 10 inclus.
+            - Aucune.
+
         POST :
-            - La hauteur de la grille est définie avec la valeur de height.
-            - La largeur de la grille est définie avec la valeur de width.
-            - La grille est initialisée comme une liste vide.
-            - Une TypeError est lievée si height ou width n'est pas un entier.
-            - Une HeightGridDimensionsError est levée si height est inférieur à 5 ou supérieur à 10.
-            - Une WidthGridDimensionsError est levée si width est inférieur à 5 ou supérieur à 10.
+            - Si height et width sont des entiers (int) compris entre 5 et 10 inclus :
+              la propriété height vaut height, la propriété width vaut width
+              et la propriété grid vaut une liste vide.
+            - Sinon, une exception est levée et aucune grille n'est créée.
+              Les vérifications se font dans cet ordre :
+                1. TypeError si height ou width n'est pas un int (bool refusé).
+                2. HeightGridDimensionsError si height < 5 ou height > 10.
+                3. WidthGridDimensionsError si width < 5 ou width > 10.
         """
 
         if type(height) is not int or type(width) is not int:
@@ -48,21 +48,20 @@ class Grid:
     def grid(self) -> list:
         return self.__grid
 
-
     def reset_grid(self) -> None:
         """
         Réinitialise la grille avec des cellules vides.
 
         PRE :
-            - L'objet Grid doit être correctement initialisé.
-            - Les dimensions de la grille doivent être valides.
+            - Aucune.
 
         POST :
-            - La grille contient exactement height lignes.
+            - grid contient exactement height lignes.
             - Chaque ligne contient exactement width cellules.
-            - Toutes les cellules ont leur attribut type_cell égal à None.
-            - Chaque cellule est un objet distinct.
+            - Toutes les cellules ont un type_cell égal à None.
+            - Chaque cellule est un objet Cell distinct.
             - Le contenu précédent de la grille est supprimé.
+            - height et width restent inchangés.
             - La méthode retourne None.
         """
         self.__grid = []
@@ -75,29 +74,25 @@ class Grid:
 
             self.__grid.append(line)
 
-    def put_element_at_element_position(self, row: int, col: int, type_cell : str | None) -> None:
+    def put_element_at_element_position(self, row: int, col: int, type_cell: str | None) -> None:
         """
         Place un élément dans la grille.
 
         PRE :
-            - La grille doit être initialisée.
-            - row et col doivent être des entiers.
-            - row doit être compris entre 0 et height - 1.
-            - col doit être compris entre 0 et width - 1.
-            - type_cell doit appartenir à TYPE_FOR_CELL.
-            - La cellule ciblée doit être vide (None).
+            - La grille a été initialisée avec reset_grid().
 
         POST :
-            - La cellule située à la position (row, col) contient type_cell.
-            - Les autres cellules restent inchangées.
-            - Une TypeError est levée si row ou col n'est pas un entier.
-            - Une NegativeValueError est levée si row ou col est négatif.
-            - Une RowPositionError est levée si row dépasse les limites.
-            - Une ColPositionError est levée si col dépasse les limites.
-            - Une NotAllowedPosition est levée si la cellule est déjà occupée.
-            - Une NotAllowedDomainError est levée si type_cell est invalide.
-            - En cas d'exception, la grille reste inchangée.
-        """       
+            - Si les paramètres sont valides et la cellule (row, col) est vide :
+              cette cellule contient type_cell et les autres sont inchangées.
+            - Sinon, une exception est levée et la grille reste inchangée.
+              Les vérifications se font dans cet ordre :
+                1. TypeError si row ou col n'est pas un int (bool refusé).
+                2. NegativeValueError si row < 0 ou col < 0.
+                3. RowPositionError si row >= height.
+                4. ColPositionError si col >= width.
+                5. NotAllowedPosition si la cellule est déjà occupée.
+                6. NotAllowedDomainError si type_cell n'est pas dans TYPE_FOR_CELL.
+        """
 
         if type(row) is not int or type(col) is not int:
             raise TypeError("Row and column must be integers.")
@@ -112,24 +107,24 @@ class Grid:
         if col >= self.__width:
             raise e.ColPositionError()
 
-        if self.__grid[row][col].type_cell != None:
+        if self.__grid[row][col].type_cell is not None:
             raise e.NotAllowedPosition()
 
         self.__grid[row][col].type_cell = type_cell
 
-    def get_count_cell_available(self, cell_type: str | None) -> int:        
+    def get_count_cell_available(self, cell_type: str | None) -> int:
         """
         Compte le nombre de cellules correspondant à un type donné.
-        
+
         PRE :
-            - La grille doit être initialisée.
-            - cell_type doit être une chaîne de caractères ou None.
+            - cell_type est une chaîne de caractères ou None.
 
         POST :
-            - Retourne le nombre de cellules dont le type correspond à cell_type.
-            - Retourne 0 si aucune cellule ne correspond au type demandé.
+            - Retourne le nombre (int >= 0) de cellules dont le type_cell vaut
+              cell_type (None : cellules vides).
+            - Retourne 0 si aucune cellule ne correspond, ou si la grille
+              n'a pas encore été initialisée.
             - La grille reste inchangée.
-            - La valeur retournée est un entier positif ou nul.
         """
         count = 0
 
