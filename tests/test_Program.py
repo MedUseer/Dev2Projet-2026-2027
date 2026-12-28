@@ -17,7 +17,7 @@ class TestProgram(unittest.TestCase):
         - Case d'arrivée en (3, 1)
         """
         self.grid = Grid(5, 5)
-        self.grid.init_grid()
+        self.grid.reset_grid()
         self.grid.grid[3][0].type_cell = "gem"
         self.grid.grid[2][0].type_cell = "wall"
         self.grid.grid[3][1].type_cell = "arrival"
@@ -37,7 +37,7 @@ class TestProgram(unittest.TestCase):
         result = self.prog.do_action("forward")
         self.assertTrue(result)
         self.assertEqual(self.robot.current_position, (3, 0))
-        self.assertEqual(self.level.grid[4][0].type_cell, "empty")
+        self.assertEqual(self.level.grid[4][0].type_cell, None)
         self.assertEqual(self.level.grid[3][0].type_cell, "up")
 
     def test_do_action_forward_out_of_bounds(self):
@@ -81,10 +81,10 @@ class TestProgram(unittest.TestCase):
         self.assertTrue(result)
         self.assertEqual(self.robot.collected_gems, 1)
 
-        # En quittant la case (3, 0), celle-ci doit redevenir vide ("empty")
+        # En quittant la case (3, 0), celle-ci doit redevenir vide ("empty") -> None
         self.prog.do_action("turn_right")
         self.prog.do_action("forward")
-        self.assertEqual(self.level.grid[3][0].type_cell, "empty")
+        self.assertEqual(self.level.grid[3][0].type_cell, None)
 
     def test_do_action_collect_on_empty(self):
         """Cas 7 : Appeler collect sur une case vide."""
@@ -128,7 +128,7 @@ class TestProgram(unittest.TestCase):
 
     def test_run_step_by_step_repeat_block(self):
         """Cas 3 : Dépliage pas à pas d'un bloc répétition."""
-        self.level.grid[2][0].type_cell = "empty"  # Libère le chemin
+        self.level.grid[2][0].type_cell = None  # Libère le chemin
         self.prog.instructions = [[2, "forward"]]
 
         # 1er appel : 1 seul forward, current_step reste à 0
