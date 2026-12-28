@@ -18,11 +18,11 @@ class Grid:
             - La hauteur de la grille est définie avec la valeur de height.
             - La largeur de la grille est définie avec la valeur de width.
             - La grille est initialisée comme une liste vide.
-            - Une TypeError est levée si height ou width n'est pas un entier.
+            - Une TypeError est lievée si height ou width n'est pas un entier.
             - Une HeightGridDimensionsError est levée si height est inférieur à 5 ou supérieur à 10.
             - Une WidthGridDimensionsError est levée si width est inférieur à 5 ou supérieur à 10.
         """
-        
+
         if type(height) is not int or type(width) is not int:
             raise TypeError("Height and width must be integers.")
 
@@ -48,9 +48,10 @@ class Grid:
     def grid(self) -> list:
         return self.__grid
 
+
     def reset_grid(self) -> None:
         """
-        Initialise la grille avec des cellules vides.
+        Réinitialise la grille avec des cellules vides.
 
         PRE :
             - L'objet Grid doit être correctement initialisé.
@@ -59,12 +60,11 @@ class Grid:
         POST :
             - La grille contient exactement height lignes.
             - Chaque ligne contient exactement width cellules.
-            - Toutes les cellules sont initialisées avec le type None.
+            - Toutes les cellules ont leur attribut type_cell égal à None.
             - Chaque cellule est un objet distinct.
             - Le contenu précédent de la grille est supprimé.
             - La méthode retourne None.
         """
-
         self.__grid = []
 
         for row in range(self.__height):
