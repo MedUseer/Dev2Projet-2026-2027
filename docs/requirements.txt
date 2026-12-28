@@ -1,2 +1,2 @@
-emoji
-pillow
+emoji>=2.0
+pillow>=10.0
