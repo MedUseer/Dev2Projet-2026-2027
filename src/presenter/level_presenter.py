@@ -223,7 +223,7 @@ def create_level(interface : GameInterface,level : Level) -> None:
                     if position_wall.count(',') == 1:
 
                         row_wall,col_wall = u.parsing(position_wall,',')
-                        grid._put_element_at_element_position(int(row_wall),int(col_wall),"wall") # update the model
+                        grid.put_element_at_element_position(int(row_wall),int(col_wall),"wall") # update the model
                         current_level.grid = grid.grid
                         interface.window.after(0,interface.create_grid_main,grid.grid)
                         break
