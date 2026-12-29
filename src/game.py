@@ -1,9 +1,26 @@
-import tkinter as tk
 import json
+import os
+import sys
+import tkinter as tk
 import presenter.player_presenter as pp
 from model.result_storage import load_result
 
+# folder of the executable (or of this file when run with Python)
+BASE_DIR = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
+
+
+def prepare_data() -> None:
+    """Work next to the program and create the data files if they are missing."""
+    os.chdir(BASE_DIR)
+    os.makedirs("data", exist_ok=True)
+    for path, empty in (("data/level_record.json", []), ("data/player_record.json", {})):
+        if not os.path.exists(path):
+            with open(path, "w") as f:
+                json.dump(empty, f)
+
+
 if __name__ == "__main__":
+    prepare_data()
     window = tk.Tk()
     window.geometry("500x700")
 
