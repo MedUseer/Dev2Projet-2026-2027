@@ -228,7 +228,7 @@ class Program:
                 return False
 
             # if is a repeat block [count, action1, action2, ...]
-            if isinstance(block[0], int):
+            if isinstance(block[0], int) and not isinstance(block[0], bool):
                 repeat_count = block[0]
                 sub_actions = block[1:]
 
@@ -240,6 +240,13 @@ class Program:
 
             # if is a if-else block [condition, [if_actions], [else_actions]]
             elif isinstance(block[0], str):
+                # re-check if is a valid block
+                if len(block) < 2:
+                    self.__error_message = f"Invalid block : {block}"
+                    self.__failed_step = self.__current_step
+                    self.__pending_actions.clear()
+                    return False
+                
                 condition = block[0]
                 # check if it has if_actions and else_actions
                 if len(block) == 3 and isinstance(block[1], list) and isinstance(block[2], list):
