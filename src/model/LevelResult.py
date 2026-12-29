@@ -81,7 +81,27 @@ class LevelResult:
         return stars
 
     def is_better_than(self, other: "LevelResult") -> bool:
-        """More stars is better; with the same stars, fewer instructions is better."""
+        """
+    Indique si ce résultat est meilleur qu'un autre résultat du même
+    niveau, pour ne garder que le meilleur essai du joueur (D-02).
+
+    PRE:
+        - other est un objet LevelResult du même niveau (même title).
+        - stars_count et instructions_count des deux résultats sont des
+          entiers déjà calculés (calculate_stars() a été appelée).
+
+    POST:
+        - Si les deux résultats n'ont pas le même nombre d'étoiles :
+          retourne True si self a plus d'étoiles que other, False sinon (RM-02).
+        - Si les deux résultats ont le même nombre d'étoiles :
+          retourne True si self a utilisé strictement moins d'instructions
+          que other, False sinon.
+        - Retourne False si les deux résultats sont identiques
+          (l'ancien résultat est conservé).
+        - self et other ne sont pas modifiés.
+        - Lève une AttributeError si other n'est pas un objet LevelResult
+          (ex. None).
+    """
         if self.__stars_count != other.stars_count:
             return self.__stars_count > other.stars_count
         return self.__instructions_count < other.instructions_count
@@ -96,4 +116,22 @@ class LevelResult:
 
     @staticmethod
     def from_dict(data: dict) -> "LevelResult":
+        """
+    Recrée un objet LevelResult à partir d'un dictionnaire lu dans
+    data/player_record.json (D-02).
+
+    PRE:
+        - data est un dictionnaire qui contient les clés "title" (str),
+          "completed" (bool), "instructions_count" (int) et
+          "stars_count" (int), comme celui produit par to_dict().
+
+    POST:
+        - Retourne un nouvel objet LevelResult dont title, completed,
+          instructions_count et stars_count ont les valeurs de data.
+        - from_dict(result.to_dict()) donne un résultat identique à result.
+        - Les clés en plus dans data sont ignorées.
+        - data n'est pas modifié.
+        - Lève une KeyError si une des quatre clés manque, une TypeError
+          si data vaut None.
+    """
         return LevelResult(data["title"], data["completed"], data["instructions_count"], data["stars_count"])
