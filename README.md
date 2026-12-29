@@ -57,7 +57,7 @@ Aucune installation de Python n’est nécessaire.
 
 ## 👩‍🏫 Formatrice : créer les niveaux
 
-1. Dans la [dernière release](https://github.com/MedUseer/Dev2Projet-2026-2027/releases/latest), télécharger **`Source code (zip)`** et l’extraire.
+1. Dans la [dernière release](https://github.com/MedUseer/Dev2Projet-2026-2027/releases/latest), télécharger **`createur-niveaux.zip`** et l’extraire.
 2. Installer Python 3.10+ (Debian/Ubuntu : `sudo apt install python3-tk python3-venv`).
 3. Dans le dossier extrait :
 
